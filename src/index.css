@@ -1905,15 +1905,18 @@ button.hand-card:not(:disabled):hover {
   opacity: 1;
 }
 
-.die-button:not(:disabled):hover {
-  background: var(--surface-raised);
+/* Hover only on real pointers: on touch it sticks after a tap and would mask the held state. */
+@media (hover: hover) {
+  .die-button:not(:disabled):not(.die-button--keep):hover {
+    background: var(--surface-raised);
+  }
 }
 
 .die-button--keep {
-  border-color: var(--accent);
-  background: var(--accent-bg);
-  color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-bg);
+  border: 3px solid #fff;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--accent), 0 4px 10px rgba(0, 0, 0, 0.35);
 }
 
 .die-button--hidden {

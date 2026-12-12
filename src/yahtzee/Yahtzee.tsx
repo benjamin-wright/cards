@@ -56,8 +56,8 @@ export default function Yahtzee({ players, onExit }: YahtzeeProps) {
         expanded={active}
         dice={active && !rolling ? dice : null}
         selected={active ? game.selected : null}
-        onSelect={category => setGame(select(game, category))}
-        onLockIn={() => setGame(score(game))}
+        onSelect={category => setGame(current => select(current, category))}
+        onLockIn={() => setGame(current => score(current))}
       />
     )
   }
@@ -81,7 +81,7 @@ export default function Yahtzee({ players, onExit }: YahtzeeProps) {
             dice={game.dice}
             held={game.held}
             disabled={rolling || game.over}
-            onToggleHold={index => setGame(toggleHold(game, index))}
+            onToggleHold={index => setGame(current => toggleHold(current, index))}
           />
 
           <button type="button" className="btn-primary" disabled={rolling || !canRoll(game)} onClick={handleRoll}>
