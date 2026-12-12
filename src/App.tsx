@@ -40,7 +40,7 @@ function TableGame({
   onSettle: (results: Settlement[]) => void
   onExit: () => void
 }) {
-  const { tilt, tiltAccess, portrait, enable } = useDeviceView()
+  const { tilt, tiltAccess, upright, portrait, enable } = useDeviceView()
   const gate = deviceGate(portrait, tiltAccess, gameId !== 'yahtzee')
   const blocked = gate !== null
 
@@ -56,7 +56,13 @@ function TableGame({
         ) : gameId === 'crazy-eights' ? (
           <CrazyEights players={players} tilt={tilt} onExit={onExit} />
         ) : gameId === 'yahtzee' ? (
-          <Yahtzee players={players} onExit={onExit} />
+          <Yahtzee
+            players={players}
+            upright={upright}
+            canEnableUpright={tiltAccess === 'prompt'}
+            onEnableUpright={enable}
+            onExit={onExit}
+          />
         ) : (
           <Roulette players={players} tilt={tilt} onSettle={onSettle} onExit={onExit} />
         )}

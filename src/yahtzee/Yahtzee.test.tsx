@@ -26,6 +26,13 @@ describe('Yahtzee table', () => {
     expect(html).toContain("Bob&#x27;s score sheet")
   })
 
+  it('stacks unrotated sheets with the active player last when upright', () => {
+    const html = renderToStaticMarkup(<Yahtzee players={players} upright onExit={() => {}} />)
+    expect(html).toContain('yahtzee-table--upright')
+    expect(html).not.toContain('seat-slot')
+    expect(html.indexOf("Bob&#x27;s score sheet")).toBeLessThan(html.indexOf("Ada&#x27;s score sheet"))
+  })
+
   it('resumes a stored game and makes the open boxes tappable', () => {
     const game: Game = select(roll(createGame(players), () => 0.5), 'fours')
     restore(game)

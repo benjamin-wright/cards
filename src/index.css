@@ -1978,6 +1978,43 @@ button.hand-card:not(:disabled):hover {
   background: rgba(0, 0, 0, 0.18);
 }
 
+.yahtzee-roll {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.yahtzee-table--upright {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.yahtzee-table--upright .yahtzee-centre {
+  flex-direction: row;
+  gap: 8px;
+}
+
+.yahtzee-table--upright .yahtzee-centre .dice-tray {
+  flex: 1;
+  min-width: 0;
+}
+
+.yahtzee-table--upright .yahtzee-roll {
+  flex-direction: column;
+  gap: 4px;
+}
+
+.yahtzee-upright-seat {
+  display: flex;
+  min-height: 0;
+  padding: 4px;
+}
+
+.yahtzee-upright-seat > .score-sheet {
+  align-self: flex-start;
+}
+
 .yahtzee-centre .btn-ghost,
 .yahtzee-centre .btn-primary {
   padding: 6px 10px;
