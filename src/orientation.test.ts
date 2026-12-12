@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HIDE_ANGLE, REVEAL_ANGLE, deviceGate, nextTilt } from './orientation'
+import { HIDE_ANGLE, LEAVE_UPRIGHT_ANGLE, REVEAL_ANGLE, UPRIGHT_ANGLE, deviceGate, nextTilt, nextUpright } from './orientation'
 
 describe('deviceGate', () => {
   it('covers the game when the page rotates, even before permission is granted', () => {
@@ -42,5 +42,30 @@ describe('nextTilt', () => {
   it('swaps straight over when the device is turned the other way', () => {
     expect(nextTilt('left', REVEAL_ANGLE)).toBe('right')
     expect(nextTilt('right', -REVEAL_ANGLE)).toBe('left')
+  })
+})
+
+describe('nextUpright', () => {
+  it('detects a phone angled at least 20 degrees and ignores one lying flat', () => {
+    expect(nextUpright(false, 90)).toBe(true)
+    expect(nextUpright(false, UPRIGHT_ANGLE)).toBe(true)
+    expect(nextUpright(true, 0)).toBe(false)
+  })
+
+  it('switches at 20 degrees and returns below 10 degrees', () => {
+    expect(nextUpright(false, 19)).toBe(false)
+    expect(nextUpright(false, 20)).toBe(true)
+    expect(nextUpright(true, 10)).toBe(true)
+    expect(nextUpright(true, 9)).toBe(false)
+  })
+
+  it('keeps its state in the dead band', () => {
+    expect(nextUpright(true, LEAVE_UPRIGHT_ANGLE)).toBe(true)
+    expect(nextUpright(true, LEAVE_UPRIGHT_ANGLE + 1)).toBe(true)
+    expect(nextUpright(false, UPRIGHT_ANGLE - 1)).toBe(false)
+  })
+
+  it('treats a phone tipped past vertical (screen facing down) as not upright', () => {
+    expect(nextUpright(true, 150)).toBe(false)
   })
 })

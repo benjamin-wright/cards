@@ -83,6 +83,13 @@ show/hide mode. The game stays mounted behind the prompts, so returning to
 portrait or granting permission doesn't abandon the hand. A refresh starts
 with hands face down until the device is tipped towards a player.
 
+### Yahtzee
+
+When flat, Yahtzee shows both score sheets in equal-width sides, rotated to
+face players sitting on either side. At a front-to-back tilt of 20 degrees,
+the sheets read upright, the current player's side expands, and the opponent's
+side shows summary totals. Below 10 degrees, the flat layout returns.
+
 ### Roulette
 
 Single-zero roulette for the same two players, staked from the shared cash

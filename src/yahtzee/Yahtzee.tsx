@@ -24,10 +24,15 @@ import {
 
 type YahtzeeProps = {
   players: Player[]
+  /** Phone held upright: read both sides without rotating their panels. */
+  upright?: boolean
+  /** Motion access hasn't been granted yet, so upright mode can't be detected. */
+  canEnableUpright?: boolean
+  onEnableUpright?: () => void
   onExit: () => void
 }
 
-export default function Yahtzee({ players, onExit }: YahtzeeProps) {
+export default function Yahtzee({ players, upright = false, canEnableUpright = false, onEnableUpright, onExit }: YahtzeeProps) {
   const [game, setGame] = usePersistentState<Game>(
     STORAGE_KEYS.yahtzee,
     () => createGame(players),
@@ -54,6 +59,7 @@ export default function Yahtzee({ players, onExit }: YahtzeeProps) {
         seat={game.seats[index]}
         active={active}
         expanded={active}
+        summaryOnly={upright && !active}
         dice={active && !rolling ? dice : null}
         selected={active ? game.selected : null}
         onSelect={category => setGame(current => select(current, category))}
@@ -65,42 +71,54 @@ export default function Yahtzee({ players, onExit }: YahtzeeProps) {
   const winner = winnerId(game)
   const points = totals(game)
 
+  const centre = (
+    <div className="yahtzee-centre">
+      <button type="button" className="btn-ghost yahtzee-exit" onClick={onExit}>
+        Exit
+      </button>
+
+      <DiceTray
+        ref={tray}
+        vertical
+        dice={game.dice}
+        held={game.held}
+        disabled={rolling || game.over}
+        onToggleHold={index => setGame(current => toggleHold(current, index))}
+      />
+
+      <div className="yahtzee-centre-footer">
+        <span className="pile-label">{MAX_ROLLS - game.rolls} left</span>
+        {canEnableUpright && onEnableUpright && (
+          <button type="button" className="btn-ghost" onClick={onEnableUpright}>
+            Tilt
+          </button>
+        )}
+      </div>
+    </div>
+  )
+
+  const result = game.over && (
+    <Result
+      seats={game.seats}
+      totals={points}
+      winnerId={winner}
+      onNewGame={() => setGame(createGame(players))}
+      onExit={onExit}
+    />
+  )
+
   return (
     <main className="view-yahtzee">
-      <div className="yahtzee-table">
-        <RotatedSeat degrees={90} revealed>{sheet(0)}</RotatedSeat>
-
-        <div className="yahtzee-centre">
-          <button type="button" className="btn-ghost" onClick={onExit}>
-            Exit
-          </button>
-
-          <DiceTray
-            ref={tray}
-            vertical
-            dice={game.dice}
-            held={game.held}
-            disabled={rolling || game.over}
-            onToggleHold={index => setGame(current => toggleHold(current, index))}
-          />
-
-          <button type="button" className="btn-primary" disabled={rolling || !canRoll(game)} onClick={handleRoll}>
-            {game.rolls === 0 ? 'Roll' : 'Reroll'}
-          </button>
-          <span className="pile-label">{MAX_ROLLS - game.rolls} left</span>
-        </div>
-
-        <RotatedSeat degrees={-90} revealed>{sheet(1)}</RotatedSeat>
-
-        {game.over && (
-          <Result
-            seats={game.seats}
-            totals={points}
-            winnerId={winner}
-            onNewGame={() => setGame(createGame(players))}
-            onExit={onExit}
-          />
-        )}
+      <div className={`yahtzee-table yahtzee-table--turn-${game.turn}${upright ? ' yahtzee-table--upright' : ''}`}>
+        {upright ? <div className="yahtzee-upright-seat">{sheet(0)}</div> :
+          <RotatedSeat degrees={90} revealed>{sheet(0)}</RotatedSeat>}
+        {centre}
+        {upright ? <div className="yahtzee-upright-seat">{sheet(1)}</div> :
+          <RotatedSeat degrees={-90} revealed>{sheet(1)}</RotatedSeat>}
+        <button type="button" className="btn-primary yahtzee-roll" disabled={rolling || !canRoll(game)} onClick={handleRoll}>
+          {game.rolls === 0 ? 'Roll' : 'Reroll'}
+        </button>
+        {result}
       </div>
     </main>
   )

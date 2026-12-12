@@ -21,6 +21,8 @@ export function deviceGate(
 export type DeviceView = {
   tilt: Tilt
   tiltAccess: TiltAccess
+  /** True while the phone is held upright (screen facing the player). */
+  upright: boolean
   /** False while the browser has turned the page sideways. */
   portrait: boolean
   /** Requests tilt access in response to a user gesture. */
@@ -31,6 +33,11 @@ export type DeviceView = {
 export const REVEAL_ANGLE = 35
 /** Degrees it must fall back to before the hand is hidden again. */
 export const HIDE_ANGLE = 20
+
+/** Front-to-back angle (beta) at which the device counts as held upright. */
+export const UPRIGHT_ANGLE = 20
+/** Angle it must drop below before the upright layout is left. */
+export const LEAVE_UPRIGHT_ANGLE = 10
 
 const PORTRAIT = '(orientation: portrait)'
 
@@ -46,6 +53,16 @@ export function nextTilt(current: Tilt, gamma: number): Tilt {
   if (gamma <= -REVEAL_ANGLE) return 'left'
   if (gamma >= REVEAL_ANGLE) return 'right'
   if (Math.abs(gamma) <= HIDE_ANGLE) return 'flat'
+  return current
+}
+
+/**
+ * Whether the device is being held upright. `beta` is 0 lying flat and 90
+ * standing on its end; the dead band stops a wobbling hand flapping the layout.
+ */
+export function nextUpright(current: boolean, beta: number): boolean {
+  if (beta >= UPRIGHT_ANGLE && beta <= 120) return true
+  if (beta < LEAVE_UPRIGHT_ANGLE || beta > 120) return false
   return current
 }
 
@@ -76,6 +93,7 @@ function isPortrait(): boolean {
 export function useDeviceView(): DeviceView {
   const [tilt, setTilt] = useState<Tilt>('flat')
   const [tiltAccess, setTiltAccess] = useState<TiltAccess>(initialAccess)
+  const [upright, setUpright] = useState(false)
   const [portrait, setPortrait] = useState<boolean>(isPortrait)
 
   useEffect(() => {
@@ -84,7 +102,10 @@ export function useDeviceView(): DeviceView {
     const query = window.matchMedia(PORTRAIT)
     const update = () => {
       setPortrait(query.matches)
-      if (!query.matches) setTilt('flat')
+      if (!query.matches) {
+        setTilt('flat')
+        setUpright(false)
+      }
     }
 
     update()
@@ -97,9 +118,10 @@ export function useDeviceView(): DeviceView {
 
     const update = (event: DeviceOrientationEvent) => {
       if (event.gamma === null || !Number.isFinite(event.gamma)) return
-      const { gamma } = event
+      const { gamma, beta } = event
       setTiltAccess('granted')
       setTilt(current => isPortrait() ? nextTilt(current, gamma) : 'flat')
+      setUpright(current => isPortrait() && beta !== null && Number.isFinite(beta) ? nextUpright(current, beta) : false)
     }
 
     window.addEventListener('deviceorientation', update)
@@ -126,5 +148,5 @@ export function useDeviceView(): DeviceView {
     }
   }, [])
 
-  return { tilt, tiltAccess, portrait, enable }
+  return { tilt, tiltAccess, upright, portrait, enable }
 }
