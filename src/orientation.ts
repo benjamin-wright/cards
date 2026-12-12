@@ -9,9 +9,13 @@ export type Tilt = 'flat' | 'left' | 'right'
 
 export type TiltAccess = 'unavailable' | 'prompt' | 'checking' | 'granted'
 
-export function deviceGate(portrait: boolean, access: TiltAccess): 'orientation' | 'tilt' | null {
+export function deviceGate(
+  portrait: boolean,
+  access: TiltAccess,
+  needsTilt = true,
+): 'orientation' | 'tilt' | null {
   if (!portrait) return 'orientation'
-  return access === 'granted' ? null : 'tilt'
+  return !needsTilt || access === 'granted' ? null : 'tilt'
 }
 
 export type DeviceView = {

@@ -1,4 +1,4 @@
-import { SUIT_SYMBOLS, isPlayable, playerCountLabel, supportsPlayerCount, type Game } from '../games'
+import { DICE_SYMBOL, SUIT_SYMBOLS, isDiceGame, isPlayable, playerCountLabel, supportsPlayerCount, type Game } from '../games'
 
 type GameCardProps = {
   game: Game
@@ -7,7 +7,8 @@ type GameCardProps = {
 }
 
 export default function GameCard({ game, playerCount, onSelect }: GameCardProps) {
-  const symbol = SUIT_SYMBOLS[game.suit]
+  const symbol = isDiceGame(game) ? DICE_SYMBOL : SUIT_SYMBOLS[game.suit]
+  const rank = isDiceGame(game) ? null : game.rank
   const fitsPlayers = supportsPlayerCount(game, playerCount)
   const playable = isPlayable(game, playerCount)
 
@@ -20,13 +21,13 @@ export default function GameCard({ game, playerCount, onSelect }: GameCardProps)
   return (
     <button
       type="button"
-      className={`playing-card suit-${game.suit}`}
+      className={`playing-card suit-${isDiceGame(game) ? 'dice' : game.suit}`}
       onClick={() => onSelect(game)}
       disabled={!playable}
       aria-label={`${game.name}${badge === null ? '' : ` (${badge})`}`}
     >
       <span className="card-corner card-corner--top" aria-hidden="true">
-        <span className="card-rank">{game.rank}</span>
+        {rank !== null && <span className="card-rank">{rank}</span>}
         <span className="card-suit">{symbol}</span>
       </span>
 
@@ -39,7 +40,7 @@ export default function GameCard({ game, playerCount, onSelect }: GameCardProps)
       </span>
 
       <span className="card-corner card-corner--bottom" aria-hidden="true">
-        <span className="card-rank">{game.rank}</span>
+        {rank !== null && <span className="card-rank">{rank}</span>}
         <span className="card-suit">{symbol}</span>
       </span>
     </button>
