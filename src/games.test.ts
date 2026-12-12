@@ -13,10 +13,11 @@ describe('games', () => {
     }
   })
 
-  it('lists yahtzee as an unavailable dice game', () => {
+  it('lists yahtzee as a playable dice game', () => {
     const yahtzee = games.find(game => game.id === 'yahtzee')!
     expect(isDiceGame(yahtzee)).toBe(true)
-    expect(isPlayable(yahtzee, 2)).toBe(false)
+    expect(isPlayable(yahtzee, 2)).toBe(true)
+    expect(isPlayable(yahtzee, 3)).toBe(false)
   })
 
   it('has sensible player counts', () => {

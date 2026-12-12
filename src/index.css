@@ -1876,3 +1876,221 @@ button.hand-card:not(:disabled):hover {
 .score-popup-item-points--loss {
   color: var(--red);
 }
+
+/* ─── Dice ──────────────────────────────────────────────────── */
+.dice-tray {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.dice-tray--column {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.die-button {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text-strong);
+}
+
+.die-button:disabled {
+  opacity: 1;
+}
+
+.die-button:not(:disabled):hover {
+  background: var(--surface-raised);
+}
+
+.die-button--keep {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-bg);
+}
+
+.die-button--hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.die-face {
+  width: 65%;
+  height: 65%;
+}
+
+.dice-animation-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.die-animated-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text-strong);
+}
+
+/* ─── Yahtzee ───────────────────────────────────────────────── */
+.view-yahtzee {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.yahtzee-table {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr);
+  width: 100%;
+  min-height: 0;
+}
+
+.yahtzee-centre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px;
+  color: white;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.yahtzee-centre .btn-ghost,
+.yahtzee-centre .btn-primary {
+  padding: 6px 10px;
+  font-size: 0.8rem;
+}
+
+.score-sheet {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  border-left: 6px solid transparent;
+  box-shadow: var(--card-shadow);
+}
+
+.score-sheet--active {
+  border-left-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-border), var(--card-shadow);
+}
+
+.score-sheet-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.score-sheet-header h2 {
+  flex: 1;
+  min-width: 0;
+  font-size: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.score-sheet-total {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.score-sheet-header .btn-primary {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+.score-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.score-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 3px 2px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+}
+
+.score-cell-label {
+  max-width: 100%;
+  font-size: 0.6rem;
+  line-height: 1.1;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.score-cell strong {
+  min-height: 1em;
+  font-size: 0.8rem;
+  color: var(--text-strong);
+}
+
+.score-cell--locked {
+  background: var(--surface);
+}
+
+.score-cell--bonus strong {
+  font-size: 0.65rem;
+}
+
+.score-sheet--expanded .score-cell {
+  min-height: 46px;
+}
+
+.score-sheet--expanded .score-cell-label {
+  font-size: 0.65rem;
+}
+
+.score-sheet--expanded .score-cell strong {
+  font-size: 1rem;
+}
+
+.score-cell--open {
+  background: var(--surface);
+}
+
+.score-cell--open:not(:disabled):hover {
+  background: var(--surface-raised);
+}
+
+.score-cell--open.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  box-shadow: 0 0 0 2px var(--accent-bg);
+}

@@ -84,7 +84,7 @@ export const games: Game[] = [
     minPlayers: 2,
     maxPlayers: 2,
     dice: true,
-    available: false,
+    available: true,
   },
 ]
 
