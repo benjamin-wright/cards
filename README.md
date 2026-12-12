@@ -60,11 +60,6 @@ piles across the middle and each player's panel turned a quarter turn to face
 their own side — one player sits to the left of the device, the other to the
 right.
 
-Yahtzee keeps its two sides split, expanding the current player's score sheet
-and showing only summary totals for the opponent. At a front-to-back tilt of
-20 degrees, the sheets read upright; below 10 degrees they rotate to face
-players sitting on either side.
-
 Keep the device upright and turn on its portrait orientation lock. Angling the
 device towards a player then changes the tilt reading without rotating the
 page. If the page does rotate into landscape, a full-screen warning covers the
@@ -87,6 +82,13 @@ allows another attempt or a return to game selection. There is no manual
 show/hide mode. The game stays mounted behind the prompts, so returning to
 portrait or granting permission doesn't abandon the hand. A refresh starts
 with hands face down until the device is tipped towards a player.
+
+### Yahtzee
+
+Yahtzee keeps its two sides split, expanding the current player's score sheet
+and showing only summary totals for the opponent. At a front-to-back tilt of
+20 degrees, the sheets read upright; below 10 degrees they rotate to face
+players sitting on either side.
 
 ### Roulette
 

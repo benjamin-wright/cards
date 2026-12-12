@@ -46,7 +46,7 @@ describe('nextTilt', () => {
 })
 
 describe('nextUpright', () => {
-  it('detects a phone stood on its end and ignores one lying flat', () => {
+  it('detects a phone angled at least 20 degrees and ignores one lying flat', () => {
     expect(nextUpright(false, 90)).toBe(true)
     expect(nextUpright(false, UPRIGHT_ANGLE)).toBe(true)
     expect(nextUpright(true, 0)).toBe(false)
@@ -60,6 +60,7 @@ describe('nextUpright', () => {
   })
 
   it('keeps its state in the dead band', () => {
+    expect(nextUpright(true, LEAVE_UPRIGHT_ANGLE)).toBe(true)
     expect(nextUpright(true, LEAVE_UPRIGHT_ANGLE + 1)).toBe(true)
     expect(nextUpright(false, UPRIGHT_ANGLE - 1)).toBe(false)
   })
