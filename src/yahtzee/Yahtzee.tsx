@@ -73,7 +73,7 @@ export default function Yahtzee({ players, upright = false, canEnableUpright = f
 
   const centre = (
     <div className="yahtzee-centre">
-      <button type="button" className="btn-ghost" onClick={onExit}>
+      <button type="button" className="btn-ghost yahtzee-exit" onClick={onExit}>
         Exit
       </button>
 
@@ -86,10 +86,7 @@ export default function Yahtzee({ players, upright = false, canEnableUpright = f
         onToggleHold={index => setGame(current => toggleHold(current, index))}
       />
 
-      <div className="yahtzee-roll">
-        <button type="button" className="btn-primary" disabled={rolling || !canRoll(game)} onClick={handleRoll}>
-          {game.rolls === 0 ? 'Roll' : 'Reroll'}
-        </button>
+      <div className="yahtzee-centre-footer">
         <span className="pile-label">{MAX_ROLLS - game.rolls} left</span>
         {canEnableUpright && onEnableUpright && (
           <button type="button" className="btn-ghost" onClick={onEnableUpright}>
@@ -118,6 +115,9 @@ export default function Yahtzee({ players, upright = false, canEnableUpright = f
         {centre}
         {upright ? <div className="yahtzee-upright-seat">{sheet(1)}</div> :
           <RotatedSeat degrees={-90} revealed>{sheet(1)}</RotatedSeat>}
+        <button type="button" className="btn-primary yahtzee-roll" disabled={rolling || !canRoll(game)} onClick={handleRoll}>
+          {game.rolls === 0 ? 'Roll' : 'Reroll'}
+        </button>
         {result}
       </div>
     </main>
