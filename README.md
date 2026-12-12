@@ -83,6 +83,12 @@ show/hide mode. The game stays mounted behind the prompts, so returning to
 portrait or granting permission doesn't abandon the hand. A refresh starts
 with hands face down until the device is tipped towards a player.
 
+### Yahtzee
+
+Hold the phone at least 20° above flat to switch to an upright, stacked layout;
+it switches back below 10°. The active score sheet expands to use the available
+vertical space.
+
 ### Roulette
 
 Single-zero roulette for the same two players, staked from the shared cash

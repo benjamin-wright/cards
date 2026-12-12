@@ -2012,7 +2012,11 @@ button.hand-card:not(:disabled):hover {
 }
 
 .yahtzee-upright-seat > .score-sheet {
-  align-self: flex-start;
+  align-self: stretch;
+}
+
+.yahtzee-table--upright .score-sheet--expanded .score-sheet-grid {
+  flex: 1;
 }
 
 .yahtzee-centre .btn-ghost,
