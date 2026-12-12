@@ -9,6 +9,7 @@ type ScoreSheetProps = {
   active: boolean
   /** The active player's sheet is expanded and tappable; the other is condensed. */
   expanded: boolean
+  summaryOnly: boolean
   dice: Die[] | null
   selected: Category | null
   onSelect: (category: Category) => void
@@ -19,7 +20,7 @@ function shown(points: number): string {
   return points === 0 ? '–' : String(points)
 }
 
-export default function ScoreSheet({ seat, active, expanded, dice, selected, onSelect, onLockIn }: ScoreSheetProps) {
+export default function ScoreSheet({ seat, active, expanded, summaryOnly, dice, selected, onSelect, onLockIn }: ScoreSheetProps) {
   const upper = upperTotal(seat.scores)
 
   const cell = (category: Category) => {
@@ -31,6 +32,15 @@ export default function ScoreSheet({ seat, active, expanded, dice, selected, onS
         <div key={category} className="score-cell score-cell--locked">
           {label}
           <strong>{shown(locked)}</strong>
+        </div>
+      )
+    }
+
+    if (!expanded) {
+      return (
+        <div key={category} className="score-cell">
+          {label}
+          <strong />
         </div>
       )
     }
@@ -65,7 +75,7 @@ export default function ScoreSheet({ seat, active, expanded, dice, selected, onS
         )}
       </header>
 
-      {expanded ? (
+      {!summaryOnly ? (
         <div className="score-sheet-grid">
           {UPPER_CATEGORIES.map(cell)}
           <div className="score-cell score-cell--bonus">

@@ -1985,11 +1985,11 @@ button.hand-card:not(:disabled):hover {
   gap: 10px;
 }
 
-.yahtzee-table--turn-0 {
+.yahtzee-table--upright.yahtzee-table--turn-0 {
   grid-template-columns: minmax(0, 1fr) 76px 64px;
 }
 
-.yahtzee-table--turn-1 {
+.yahtzee-table--upright.yahtzee-table--turn-1 {
   grid-template-columns: 64px 76px minmax(0, 1fr);
 }
 
@@ -2007,21 +2007,6 @@ button.hand-card:not(:disabled):hover {
 .score-sheet-summary dd {
   margin: 0;
   font-weight: 700;
-}
-
-.yahtzee-table:not(.yahtzee-table--upright) .score-sheet--condensed {
-  flex-direction: row;
-  align-items: center;
-  padding: 4px 10px;
-}
-
-.yahtzee-table:not(.yahtzee-table--upright) .score-sheet--condensed .score-sheet-header {
-  flex: 1;
-}
-
-.yahtzee-table:not(.yahtzee-table--upright) .score-sheet-summary {
-  gap: 16px;
-  font-size: 0.8rem;
 }
 
 .yahtzee-upright-seat .score-sheet--condensed .score-sheet-header,

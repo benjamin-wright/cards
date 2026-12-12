@@ -18,12 +18,12 @@ function restore(value: unknown) {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('Yahtzee table', () => {
-  it('expands the current player and replaces the opponent grid with summary scores', () => {
+  it('shows both full score sheets when flat', () => {
     const html = renderToStaticMarkup(<Yahtzee players={players} onExit={() => {}} />)
     expect(html.match(/score-sheet--expanded/g)).toHaveLength(1)
     expect(html.match(/score-sheet--condensed/g)).toHaveLength(1)
-    expect(html.match(/class="score-sheet-grid"/g)).toHaveLength(1)
-    expect(html).toContain('score-sheet-summary')
+    expect(html.match(/class="score-sheet-grid"/g)).toHaveLength(2)
+    expect(html).not.toContain('score-sheet-summary')
     expect(html).toContain('yahtzee-table--turn-0')
     expect(html).toContain("Ada&#x27;s score sheet")
     expect(html).toContain("Bob&#x27;s score sheet")
@@ -35,6 +35,8 @@ describe('Yahtzee table', () => {
     expect(html).not.toContain('seat-slot')
     expect(html.indexOf("Ada&#x27;s score sheet")).toBeLessThan(html.indexOf("Bob&#x27;s score sheet"))
     expect(html).toContain('dice-tray--column')
+    expect(html.match(/class="score-sheet-grid"/g)).toHaveLength(1)
+    expect(html).toContain('score-sheet-summary')
   })
 
   it('expands the second side after locking in and shows the first player’s actual totals', () => {
@@ -44,6 +46,10 @@ describe('Yahtzee table', () => {
     expect(html).toContain('<dt>Upper</dt><dd>20</dd>')
     expect(html).toContain('<dt>Lower</dt><dd>0</dd>')
     expect(html.match(/class="score-sheet-grid"/g)).toHaveLength(1)
+    const flat = renderToStaticMarkup(<Yahtzee players={players} onExit={() => {}} />)
+    expect(flat).toContain('yahtzee-table--turn-1')
+    expect(flat.match(/class="score-sheet-grid"/g)).toHaveLength(2)
+    expect(flat).not.toContain('score-sheet-summary')
   })
 
   it('resumes a stored game and makes the open boxes tappable', () => {

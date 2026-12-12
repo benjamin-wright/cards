@@ -85,10 +85,10 @@ with hands face down until the device is tipped towards a player.
 
 ### Yahtzee
 
-Yahtzee keeps its two sides split, expanding the current player's score sheet
-and showing only summary totals for the opponent. At a front-to-back tilt of
-20 degrees, the sheets read upright; below 10 degrees they rotate to face
-players sitting on either side.
+When flat, Yahtzee shows both score sheets in equal-width sides, rotated to
+face players sitting on either side. At a front-to-back tilt of 20 degrees,
+the sheets read upright, the current player's side expands, and the opponent's
+side shows summary totals. Below 10 degrees, the flat layout returns.
 
 ### Roulette
 

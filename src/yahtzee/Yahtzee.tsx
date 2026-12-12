@@ -59,6 +59,7 @@ export default function Yahtzee({ players, upright = false, canEnableUpright = f
         seat={game.seats[index]}
         active={active}
         expanded={active}
+        summaryOnly={upright && !active}
         dice={active && !rolling ? dice : null}
         selected={active ? game.selected : null}
         onSelect={category => setGame(current => select(current, category))}
