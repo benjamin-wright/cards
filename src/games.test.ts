@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SUIT_SYMBOLS, games, isPlayable, playerCountLabel, supportsPlayerCount } from './games'
+import { SUIT_SYMBOLS, games, isDiceGame, isPlayable, playerCountLabel, supportsPlayerCount } from './games'
 
 describe('games', () => {
   it('has unique ids', () => {
@@ -9,8 +9,14 @@ describe('games', () => {
 
   it('uses known suits', () => {
     for (const game of games) {
-      expect(SUIT_SYMBOLS[game.suit]).toBeTruthy()
+      if (!isDiceGame(game)) expect(SUIT_SYMBOLS[game.suit]).toBeTruthy()
     }
+  })
+
+  it('lists yahtzee as an unavailable dice game', () => {
+    const yahtzee = games.find(game => game.id === 'yahtzee')!
+    expect(isDiceGame(yahtzee)).toBe(true)
+    expect(isPlayable(yahtzee, 2)).toBe(false)
   })
 
   it('has sensible player counts', () => {

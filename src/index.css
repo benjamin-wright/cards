@@ -199,7 +199,8 @@ button:disabled {
 }
 
 .playing-card.suit-spades,
-.playing-card.suit-clubs {
+.playing-card.suit-clubs,
+.playing-card.suit-dice {
   color: var(--black);
 }
 

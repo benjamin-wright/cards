@@ -1,14 +1,22 @@
 export type Suit = 'spades' | 'hearts' | 'diamonds' | 'clubs'
 
-export type Game = {
+type GameBase = {
   id: string
   name: string
   description: string
   minPlayers: number
   maxPlayers: number
-  rank: string
-  suit: Suit
   available: boolean
+}
+
+export type CardGame = GameBase & { rank: string; suit: Suit }
+export type DiceGame = GameBase & { dice: true }
+export type Game = CardGame | DiceGame
+
+export const DICE_SYMBOL = '🎲'
+
+export function isDiceGame(game: Game): game is DiceGame {
+  return 'dice' in game
 }
 
 export const SUIT_SYMBOLS: Record<Suit, string> = {
@@ -68,6 +76,15 @@ export const games: Game[] = [
     rank: 'J',
     suit: 'hearts',
     available: true,
+  },
+  {
+    id: 'yahtzee',
+    name: 'Yahtzee',
+    description: 'Roll five dice up to three times a turn and chase the best scoring combinations.',
+    minPlayers: 2,
+    maxPlayers: 2,
+    dice: true,
+    available: false,
   },
 ]
 
