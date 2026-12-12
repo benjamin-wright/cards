@@ -4,6 +4,7 @@ import type { Die } from '../dice/dice'
 import type { Player } from '../players'
 import { STORAGE_KEYS, usePersistentState } from '../storage'
 import RotatedSeat from '../views/RotatedSeat'
+import { Result } from './Result'
 import ScoreSheet from './ScoreSheet'
 import {
   MAX_ROLLS,
@@ -35,7 +36,6 @@ export default function Yahtzee({ players, onExit }: YahtzeeProps) {
   const [rolling, setRolling] = useState(false)
   const tray = useRef<DiceTrayHandle>(null)
 
-  const [left, right] = game.seats
   const dice = rolledDice(game)
 
   async function handleRoll() {
@@ -93,12 +93,13 @@ export default function Yahtzee({ players, onExit }: YahtzeeProps) {
         <RotatedSeat degrees={-90} revealed>{sheet(1)}</RotatedSeat>
 
         {game.over && (
-          <div className="table-reveal" role="dialog" aria-labelledby="yahtzee-result-title">
-            <h2 id="yahtzee-result-title">{winner === null ? "It's a tie!" : `${game.seats.find(seat => seat.playerId === winner)?.name} wins!`}</h2>
-            <p>{`${left.name}: ${points[0]} · ${right.name}: ${points[1]}`}</p>
-            <button type="button" className="btn-primary" onClick={() => setGame(createGame(players))}>New game</button>
-            <button type="button" className="btn-secondary" onClick={onExit}>Back to games</button>
-          </div>
+          <Result
+            seats={game.seats}
+            totals={points}
+            winnerId={winner}
+            onNewGame={() => setGame(createGame(players))}
+            onExit={onExit}
+          />
         )}
       </div>
     </main>
