@@ -35,9 +35,9 @@ export const REVEAL_ANGLE = 35
 export const HIDE_ANGLE = 20
 
 /** Front-to-back angle (beta) at which the device counts as held upright. */
-export const UPRIGHT_ANGLE = 60
+export const UPRIGHT_ANGLE = 20
 /** Angle it must drop below before the upright layout is left. */
-export const LEAVE_UPRIGHT_ANGLE = 45
+export const LEAVE_UPRIGHT_ANGLE = 10
 
 const PORTRAIT = '(orientation: portrait)'
 

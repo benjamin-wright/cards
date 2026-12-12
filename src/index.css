@@ -1988,6 +1988,7 @@ button.hand-card:not(:disabled):hover {
 .yahtzee-table--upright {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr);
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
 
 .yahtzee-table--upright .yahtzee-centre {
@@ -2009,10 +2010,35 @@ button.hand-card:not(:disabled):hover {
   display: flex;
   min-height: 0;
   padding: 4px;
+  overflow-y: auto;
 }
 
 .yahtzee-upright-seat > .score-sheet {
-  align-self: flex-start;
+  flex: 1;
+  min-height: min-content;
+}
+
+.yahtzee-upright-seat .score-sheet--expanded .score-sheet-grid {
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(46px, 1fr);
+}
+
+.yahtzee-upright-seat .score-sheet--expanded .score-cell {
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+}
+
+.yahtzee-upright-seat .score-sheet--expanded .score-cell-label {
+  font-size: 0.85rem;
+  text-align: left;
+  white-space: normal;
+}
+
+.yahtzee-upright-seat .score-sheet--expanded .score-cell strong {
+  flex-shrink: 0;
 }
 
 .yahtzee-centre .btn-ghost,

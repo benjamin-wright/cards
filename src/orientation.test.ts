@@ -49,7 +49,14 @@ describe('nextUpright', () => {
   it('detects a phone stood on its end and ignores one lying flat', () => {
     expect(nextUpright(false, 90)).toBe(true)
     expect(nextUpright(false, UPRIGHT_ANGLE)).toBe(true)
-    expect(nextUpright(true, 10)).toBe(false)
+    expect(nextUpright(true, 0)).toBe(false)
+  })
+
+  it('switches at 20 degrees and returns below 10 degrees', () => {
+    expect(nextUpright(false, 19)).toBe(false)
+    expect(nextUpright(false, 20)).toBe(true)
+    expect(nextUpright(true, 10)).toBe(true)
+    expect(nextUpright(true, 9)).toBe(false)
   })
 
   it('keeps its state in the dead band', () => {
