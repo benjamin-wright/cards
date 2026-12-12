@@ -24,7 +24,7 @@ import {
 
 type YahtzeeProps = {
   players: Player[]
-  /** Phone held upright: stack the sheets unrotated instead of seating players either side. */
+  /** Phone held upright: read both sides without rotating their panels. */
   upright?: boolean
   /** Motion access hasn't been granted yet, so upright mode can't be detected. */
   canEnableUpright?: boolean
@@ -78,7 +78,7 @@ export default function Yahtzee({ players, upright = false, canEnableUpright = f
 
       <DiceTray
         ref={tray}
-        vertical={!upright}
+        vertical
         dice={game.dice}
         held={game.held}
         disabled={rolling || game.over}
@@ -109,28 +109,14 @@ export default function Yahtzee({ players, upright = false, canEnableUpright = f
     />
   )
 
-  if (upright) {
-    // Opponent's condensed sheet on top, the active player's expanded sheet below.
-    const active = game.over ? 0 : game.turn
-    const other = active === 0 ? 1 : 0
-    return (
-      <main className="view-yahtzee">
-        <div className="yahtzee-table yahtzee-table--upright">
-          <div className="yahtzee-upright-seat">{sheet(other)}</div>
-          {centre}
-          <div className="yahtzee-upright-seat">{sheet(active)}</div>
-          {result}
-        </div>
-      </main>
-    )
-  }
-
   return (
     <main className="view-yahtzee">
-      <div className="yahtzee-table">
-        <RotatedSeat degrees={90} revealed>{sheet(0)}</RotatedSeat>
+      <div className={`yahtzee-table yahtzee-table--turn-${game.turn}${upright ? ' yahtzee-table--upright' : ''}`}>
+        {upright ? <div className="yahtzee-upright-seat">{sheet(0)}</div> :
+          <RotatedSeat degrees={90} revealed>{sheet(0)}</RotatedSeat>}
         {centre}
-        <RotatedSeat degrees={-90} revealed>{sheet(1)}</RotatedSeat>
+        {upright ? <div className="yahtzee-upright-seat">{sheet(1)}</div> :
+          <RotatedSeat degrees={-90} revealed>{sheet(1)}</RotatedSeat>}
         {result}
       </div>
     </main>

@@ -1,6 +1,6 @@
 import type { Die } from '../dice/dice'
 import { scoreCategory } from './categories'
-import { upperBonus, upperTotal, grandTotal } from './scorecard'
+import { BONUS_YAHTZEE_VALUE, upperBonus, upperTotal, lowerTotal, grandTotal } from './scorecard'
 import type { Seat } from './round'
 import { CATEGORY_LABELS, LOWER_CATEGORIES, UPPER_CATEGORIES, type Category } from './types'
 
@@ -35,15 +35,6 @@ export default function ScoreSheet({ seat, active, expanded, dice, selected, onS
       )
     }
 
-    if (!expanded) {
-      return (
-        <div key={category} className="score-cell">
-          {label}
-          <strong />
-        </div>
-      )
-    }
-
     return (
       <button
         key={category}
@@ -74,14 +65,22 @@ export default function ScoreSheet({ seat, active, expanded, dice, selected, onS
         )}
       </header>
 
-      <div className="score-sheet-grid">
-        {UPPER_CATEGORIES.map(cell)}
-        <div className="score-cell score-cell--bonus">
-          <span className="score-cell-label">Bonus</span>
-          <strong>{upper}/63{upperBonus(seat.scores) > 0 ? ' +35' : ''}{seat.bonuses > 0 ? ` +${seat.bonuses}Y` : ''}</strong>
+      {expanded ? (
+        <div className="score-sheet-grid">
+          {UPPER_CATEGORIES.map(cell)}
+          <div className="score-cell score-cell--bonus">
+            <span className="score-cell-label">Bonus</span>
+            <strong>{upper}/63{upperBonus(seat.scores) > 0 ? ' +35' : ''}{seat.bonuses > 0 ? ` +${seat.bonuses}Y` : ''}</strong>
+          </div>
+          {LOWER_CATEGORIES.map(cell)}
         </div>
-        {LOWER_CATEGORIES.map(cell)}
-      </div>
+      ) : (
+        <dl className="score-sheet-summary">
+          <div><dt>Upper</dt><dd>{upper}</dd></div>
+          <div><dt>Lower</dt><dd>{lowerTotal(seat.scores)}</dd></div>
+          <div><dt>Bonus</dt><dd>{upperBonus(seat.scores) + seat.bonuses * BONUS_YAHTZEE_VALUE}</dd></div>
+        </dl>
+      )}
     </section>
   )
 }

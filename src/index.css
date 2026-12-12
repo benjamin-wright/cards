@@ -1985,25 +1985,67 @@ button.hand-card:not(:disabled):hover {
   gap: 10px;
 }
 
+.yahtzee-table--turn-0 {
+  grid-template-columns: minmax(0, 1fr) 76px 64px;
+}
+
+.yahtzee-table--turn-1 {
+  grid-template-columns: 64px 76px minmax(0, 1fr);
+}
+
 .yahtzee-table--upright {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr);
   max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
 
-.yahtzee-table--upright .yahtzee-centre {
-  flex-direction: row;
-  gap: 8px;
-}
-
-.yahtzee-table--upright .yahtzee-centre .dice-tray {
-  flex: 1;
-  min-width: 0;
-}
-
-.yahtzee-table--upright .yahtzee-roll {
-  flex-direction: column;
+.score-sheet-summary {
+  display: flex;
+  justify-content: space-between;
   gap: 4px;
+  margin: 0;
+}
+
+.score-sheet-summary dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.yahtzee-table:not(.yahtzee-table--upright) .score-sheet--condensed {
+  flex-direction: row;
+  align-items: center;
+  padding: 4px 10px;
+}
+
+.yahtzee-table:not(.yahtzee-table--upright) .score-sheet--condensed .score-sheet-header {
+  flex: 1;
+}
+
+.yahtzee-table:not(.yahtzee-table--upright) .score-sheet-summary {
+  gap: 16px;
+  font-size: 0.8rem;
+}
+
+.yahtzee-upright-seat .score-sheet--condensed .score-sheet-header,
+.yahtzee-upright-seat .score-sheet-summary {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.yahtzee-upright-seat .score-sheet--condensed {
+  padding: 8px 4px;
+  font-size: 0.7rem;
+}
+
+.yahtzee-upright-seat .score-sheet-header {
+  flex-wrap: wrap;
+}
+
+.yahtzee-upright-seat .score-sheet--condensed h2 {
+  max-width: 100%;
+  font-size: 0.8rem;
+}
+
+.yahtzee-upright-seat .score-sheet--expanded .score-sheet-header .btn-primary {
+  padding: 6px;
 }
 
 .yahtzee-upright-seat {
@@ -2027,8 +2069,8 @@ button.hand-card:not(:disabled):hover {
 .yahtzee-upright-seat .score-sheet--expanded .score-cell {
   flex-direction: row;
   justify-content: space-between;
-  gap: 8px;
-  padding: 6px 10px;
+  gap: 4px;
+  padding: 6px 4px;
 }
 
 .yahtzee-upright-seat .score-sheet--expanded .score-cell-label {

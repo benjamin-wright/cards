@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { Player } from '../players'
 import Yahtzee from './Yahtzee'
-import { createGame, roll, select, type Game } from './round'
+import { createGame, roll, score, select, type Game } from './round'
 
 const players: Player[] = [
   { id: 'a', name: 'Ada', cash: 100 },
@@ -18,19 +18,32 @@ function restore(value: unknown) {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('Yahtzee table', () => {
-  it('shows both sheets, expanding only the active player', () => {
+  it('expands the current player and replaces the opponent grid with summary scores', () => {
     const html = renderToStaticMarkup(<Yahtzee players={players} onExit={() => {}} />)
     expect(html.match(/score-sheet--expanded/g)).toHaveLength(1)
     expect(html.match(/score-sheet--condensed/g)).toHaveLength(1)
+    expect(html.match(/class="score-sheet-grid"/g)).toHaveLength(1)
+    expect(html).toContain('score-sheet-summary')
+    expect(html).toContain('yahtzee-table--turn-0')
     expect(html).toContain("Ada&#x27;s score sheet")
     expect(html).toContain("Bob&#x27;s score sheet")
   })
 
-  it('stacks unrotated sheets with the active player last when upright', () => {
+  it('keeps the sides in place and unrotated when upright', () => {
     const html = renderToStaticMarkup(<Yahtzee players={players} upright onExit={() => {}} />)
     expect(html).toContain('yahtzee-table--upright')
     expect(html).not.toContain('seat-slot')
-    expect(html.indexOf("Bob&#x27;s score sheet")).toBeLessThan(html.indexOf("Ada&#x27;s score sheet"))
+    expect(html.indexOf("Ada&#x27;s score sheet")).toBeLessThan(html.indexOf("Bob&#x27;s score sheet"))
+    expect(html).toContain('dice-tray--column')
+  })
+
+  it('expands the second side after locking in and shows the first player’s actual totals', () => {
+    restore(score(select(roll(createGame(players), () => 0.5), 'fours')))
+    const html = renderToStaticMarkup(<Yahtzee players={players} upright onExit={() => {}} />)
+    expect(html).toContain('yahtzee-table--turn-1')
+    expect(html).toContain('<dt>Upper</dt><dd>20</dd>')
+    expect(html).toContain('<dt>Lower</dt><dd>0</dd>')
+    expect(html.match(/class="score-sheet-grid"/g)).toHaveLength(1)
   })
 
   it('resumes a stored game and makes the open boxes tappable', () => {
