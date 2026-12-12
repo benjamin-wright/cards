@@ -1919,7 +1919,7 @@ button.hand-card:not(:disabled):hover {
   box-shadow: 0 0 0 2px var(--accent), 0 4px 10px rgba(0, 0, 0, 0.35);
 }
 
-.die-button--hidden {
+.die-button.die-button--hidden {
   opacity: 0;
   pointer-events: none;
 }
