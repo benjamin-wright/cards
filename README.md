@@ -12,6 +12,10 @@ Game state is kept in local storage, so refreshing the page resumes wherever
 you left off, and every game screen has an "Exit" button back to game
 selection (which abandons the hand in progress).
 
+Table games fill the dynamic viewport with safe-area padding applied once at
+the app shell. Page scrolling is disabled during play so the installed app
+does not scroll beneath the status bar; setup and game selection still scroll.
+
 In Crazy Eights, players keep their moves private until a finished hand is
 revealed with **Show hands** on a flat device. In cribbage, discards and card
 choices happen in private seats; lay the device flat to inspect the public
@@ -139,6 +143,13 @@ npm test         # vitest
 npm run build    # typecheck + production build into ./dist
 ```
 
+The production build includes an installable web app and caches its assets for
+offline use after the first visit. When an update is ready, choose **Update now**
+to reload; returning to the app also checks for updates. Game state normally
+survives the reload through local storage.
+On iOS, standalone mode leaves extra space below the top safe area to keep
+game content away from the system status-bar blur.
+
 ## Deployment
 
 Deployments are handled by GitHub Actions, and mirror the setup used by the
@@ -159,3 +170,5 @@ secrets to be configured manually:
 
 DNS records and the reverse proxy entries for `cards.pongle-hub.co.uk` and
 `cards-qa.pongle-hub.co.uk` are managed outside of this repository.
+Configure the web server to revalidate `index.html` and `sw.js` (for example,
+with `Cache-Control: no-cache`); Vite's hashed assets can be cached long-term.
