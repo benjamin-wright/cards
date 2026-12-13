@@ -101,12 +101,16 @@ to three times per turn, holding any dice between rolls, and claim one matching
 category for its usual score. Each category belongs to the first player to
 claim it; the Yahtzee category is omitted. Upper-section categories require at
 least two dice of the matching number, and other categories must score above zero.
-If the third roll matches no remaining category, the turn is forfeited.
+After the third roll, choose an available match and press **Accept**, or press
+**Forfeit** to end the turn without claiming a category. If nothing matches,
+press **Forfeit** to pass the turn.
 
-Claiming a category with five of a kind earns an extra 100 points, once per
-turn. Each player also earns 35 points for an upper-section subtotal of at
+Rolling five of a kind immediately earns an extra 100 points, once per
+turn, even if the dice are rerolled or the turn is forfeited. Each player also
+earns 35 points for an upper-section subtotal of at
 least 32. The game ends when all 12 categories are claimed; the higher total
-wins, or the game is tied. Category panels move to the claiming player's side;
+wins, or the game is tied, with a popup showing the final scores.
+Category panels move to the claiming player's side;
 the upright shared layout needs no tilt access.
 
 ### Roulette

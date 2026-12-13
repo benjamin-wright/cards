@@ -2142,6 +2142,48 @@ button.hand-card:not(:disabled):hover {
   min-height: 48px;
 }
 
+.go-fark-actions .go-fark-action--accept {
+  background: #8ecae6;
+  color: #102a43;
+}
+
+.go-fark-actions .go-fark-action--forfeit {
+  background: var(--red);
+  color: #fff;
+}
+
+.go-fark-result {
+  width: min(90%, 360px);
+  max-height: 90dvh;
+  padding: 24px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text-strong);
+  text-align: center;
+}
+
+.go-fark-result::backdrop {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.go-fark-result dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.go-fark-result dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.go-fark-result-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 /* ─── Yahtzee ───────────────────────────────────────────────── */
 .view-yahtzee {
   flex: 1;

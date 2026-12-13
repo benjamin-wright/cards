@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import DiceTray, { type DiceTrayHandle } from '../dice/DiceTray'
 import type { Player } from '../players'
 import { STORAGE_KEYS, usePersistentState } from '../storage'
@@ -12,8 +12,10 @@ import {
   UPPER_THRESHOLD,
   canRoll,
   createGame,
+  forfeit,
   isGame,
   isOpen,
+  matchingCategories,
   matchesCategory,
   restoreGame,
   roll,
@@ -42,15 +44,22 @@ export default function GoFark({ players, onExit }: Props) {
   )
   const [rolling, setRolling] = useState(false)
   const tray = useRef<DiceTrayHandle>(null)
+  const result = useRef<HTMLDialogElement>(null)
   const dice = rolledDice(game)
   const points = totals(game)
   const winner = game.seats.find(seat => seat.playerId === winnerId(game))
   const forfeited = game.lastForfeit && game.seats.find(seat => seat.playerId === game.lastForfeit?.playerId)
+  const mustForfeit = game.rolls === MAX_ROLLS && game.selected === null
+  const noMatches = dice !== null && matchingCategories(game, dice).length === 0
+
+  useEffect(() => {
+    if (game.over && result.current && !result.current.open) result.current.showModal()
+  }, [game.over])
 
   async function handleRoll() {
     if (rolling || !canRoll(game)) return
     const next = roll(game)
-    const finalDice = next.lastForfeit?.dice ?? rolledDice(next)
+    const finalDice = rolledDice(next)
     if (finalDice === null) throw new Error('A roll must produce five dice')
     setRolling(true)
     try {
@@ -79,9 +88,11 @@ export default function GoFark({ players, onExit }: Props) {
       <div className="go-fark-status" aria-live="polite">
         {game.over ? (winner ? `${winner.name} wins!` : "It's a tie!") : `${game.seats[game.turn].name}'s turn · ${MAX_ROLLS - game.rolls} rolls left`}
         {forfeited && game.lastForfeit && (
-          <span>{forfeited.name} forfeited: {game.lastForfeit.dice.join(', ')} matched no open category.</span>
+          <span>{forfeited.name} forfeited with: {game.lastForfeit.dice.join(', ')}.</span>
         )}
-        {!game.over && !forfeited && <span>Tap dice to hold; choose a panel, then accept.</span>}
+        {!game.over && !forfeited && (
+          <span>{mustForfeit && noMatches ? 'No open category matches. Press Forfeit to end your turn.' : 'Tap dice to hold; choose a panel, then accept.'}</span>
+        )}
       </div>
 
       <div className="go-fark-sheet-wrap">
@@ -153,14 +164,38 @@ export default function GoFark({ players, onExit }: Props) {
         ) : (
           <button
             type="button"
-            className="btn-primary"
-            disabled={rolling || (game.selected === null && !canRoll(game))}
-            onClick={game.selected === null ? handleRoll : () => setGame(current => score(current))}
+            className={`btn-primary${game.selected !== null ? ' go-fark-action--accept' : mustForfeit ? ' go-fark-action--forfeit' : ''}`}
+            disabled={rolling}
+            onClick={game.selected !== null
+              ? () => setGame(current => score(current))
+              : mustForfeit ? () => setGame(current => forfeit(current)) : handleRoll}
           >
-            {game.selected !== null ? 'Accept' : game.rolls === 0 ? 'Roll' : 'Reroll'}
+            {game.selected !== null ? 'Accept' : mustForfeit ? 'Forfeit' : game.rolls === 0 ? 'Roll' : 'Reroll'}
           </button>
         )}
       </div>
+      {game.over && (
+        <dialog
+          ref={result}
+          className="go-fark-result"
+          aria-modal="true"
+          aria-labelledby="go-fark-result-title"
+          onCancel={event => event.preventDefault()}
+        >
+          <h2 id="go-fark-result-title">{winner ? `${winner.name} wins!` : "It's a tie!"}</h2>
+          <p>Game finished</p>
+          {winner && <p>Won by {Math.abs(points[0] - points[1])} points</p>}
+          <dl>
+            {game.seats.map((seat, index) => (
+              <div key={seat.playerId}><dt>{seat.name}</dt><dd>{points[index]} points</dd></div>
+            ))}
+          </dl>
+          <div className="go-fark-result-actions">
+            <button type="button" className="btn-primary" onClick={() => setGame(createGame(players))}>New game</button>
+            <button type="button" className="btn-secondary" onClick={onExit}>Back to games</button>
+          </div>
+        </dialog>
+      )}
     </main>
   )
 }

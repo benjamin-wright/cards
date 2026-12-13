@@ -27,6 +27,8 @@ export type Game = {
   selected: FarkCategory | null
   over: boolean
   lastForfeit: { playerId: string; dice: Die[] } | null
+  /** Missing only in games saved before bonuses were awarded on rolling. */
+  fiveBonusAwarded?: boolean
 }
 
 function isCategory(value: unknown): value is FarkCategory {
@@ -43,6 +45,7 @@ export function createGame(players: Pick<Player, 'id' | 'name'>[]): Game {
     selected: null,
     over: false,
     lastForfeit: null,
+    fiveBonusAwarded: false,
   }
 }
 
@@ -67,6 +70,8 @@ export function isGame(value: unknown): value is Game {
   if (!Number.isInteger(game.rolls) || (game.rolls ?? -1) < 0 || (game.rolls ?? 4) > MAX_ROLLS) return false
   if (game.rolls === 0 ? game.dice.some(die => die !== null) || game.held.some(Boolean) : game.dice.some(die => die === null)) return false
   if (typeof game.over !== 'boolean') return false
+  if (game.fiveBonusAwarded !== undefined && typeof game.fiveBonusAwarded !== 'boolean') return false
+  if (game.rolls === 0 && game.fiveBonusAwarded === true) return false
   if (CATEGORIES.some(category => game.seats![0].scores[category] !== undefined && game.seats![1].scores[category] !== undefined)) return false
   const allClaimed = CATEGORIES.every(category => game.seats!.some(seat => seat.scores[category] !== undefined))
   if (game.over !== allClaimed || (game.over && game.rolls !== 0)) return false
@@ -81,10 +86,6 @@ export function isGame(value: unknown): value is Game {
         game.seats.some(seat => seat.scores[game.selected!] !== undefined) ||
         !isDieList(game.dice, DICE_COUNT) || scoreCategory(game.selected, game.dice) <= 0) return false
   }
-  const dice = game.dice
-  if (game.rolls === MAX_ROLLS && isDieList(dice, DICE_COUNT) &&
-      !CATEGORIES.some(category => game.seats!.every(seat => seat.scores[category] === undefined) &&
-        scoreCategory(category, dice) > 0)) return false
   return true
 }
 
@@ -121,17 +122,27 @@ function nextTurn(game: Game): Game {
     held: Array<boolean>(DICE_COUNT).fill(false),
     rolls: 0,
     selected: null,
+    fiveBonusAwarded: false,
   }
 }
 
 export function roll(game: Game, rng?: Rng): Game {
   if (!canRoll(game)) return game
   const dice = rollDice(game.dice, game.rolls === 0 ? [] : game.held, rng)
-  const next = { ...game, dice, rolls: game.rolls + 1, lastForfeit: null }
-  if (next.rolls === MAX_ROLLS && matchingCategories(next, dice).length === 0) {
-    return nextTurn({ ...next, lastForfeit: { playerId: game.seats[game.turn].playerId, dice } })
+  const earnsBonus = !game.fiveBonusAwarded && scoreYahtzee(dice) === 50
+  const seats = earnsBonus
+    ? game.seats.map((seat, index) => index === game.turn ? { ...seat, bonuses: seat.bonuses + 1 } : seat)
+    : game.seats
+  return {
+    ...game, seats, dice, rolls: game.rolls + 1, lastForfeit: null,
+    fiveBonusAwarded: game.fiveBonusAwarded === true || earnsBonus,
   }
-  return next
+}
+
+export function forfeit(game: Game): Game {
+  const dice = rolledDice(game)
+  if (game.over || game.rolls !== MAX_ROLLS || game.selected !== null || dice === null) return game
+  return nextTurn({ ...game, lastForfeit: { playerId: game.seats[game.turn].playerId, dice } })
 }
 
 export function toggleHold(game: Game, index: number): Game {
@@ -152,7 +163,6 @@ export function score(game: Game): Game {
   const seats = game.seats.map((seat, index) => index === game.turn ? {
     ...seat,
     scores: { ...seat.scores, [category]: scoreCategory(category, dice) },
-    bonuses: seat.bonuses + (scoreYahtzee(dice) === 50 ? 1 : 0),
   } : seat)
   const over = CATEGORIES.every(entry => seats.some(seat => seat.scores[entry] !== undefined))
   return nextTurn({ ...game, seats, over, lastForfeit: null })
@@ -161,10 +171,17 @@ export function score(game: Game): Game {
 /** Preserve existing scores while adapting a saved turn to the current rules. */
 export function restoreGame(game: Game): Game {
   const dice = rolledDice(game)
-  if (dice === null) return game
-  if (game.rolls === MAX_ROLLS && matchingCategories(game, dice).length === 0) {
-    return nextTurn({ ...game, lastForfeit: { playerId: game.seats[game.turn].playerId, dice } })
+  if (game.fiveBonusAwarded === undefined) {
+    const earnsBonus = dice !== null && scoreYahtzee(dice) === 50
+    game = {
+      ...game,
+      fiveBonusAwarded: earnsBonus,
+      seats: earnsBonus
+        ? game.seats.map((seat, index) => index === game.turn ? { ...seat, bonuses: seat.bonuses + 1 } : seat)
+        : game.seats,
+    }
   }
+  if (dice === null) return game
   if (game.selected !== null && !matchesCategory(game.selected, dice)) return { ...game, selected: null }
   return game
 }

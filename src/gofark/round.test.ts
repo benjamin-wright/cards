@@ -3,6 +3,7 @@ import {
   CATEGORIES,
   canRoll,
   createGame,
+  forfeit,
   isGame,
   isOpen,
   matchesCategory,
@@ -51,14 +52,21 @@ describe('Go Fark turns', () => {
     expect(score(stale)).toBe(stale)
   })
 
-  it('forfeits when only one die matches the remaining upper category', () => {
+  it('waits for an explicit forfeit when no category matches', () => {
     const game = onlyOnesOpen()
     const faces = [0, 0.2, 0.4, 0.6, 0.8]
     let index = 0
     const rng = () => faces[index++ % faces.length]
     const final = roll(roll(roll(game, rng), rng), rng)
-    expect(final.lastForfeit).toEqual({ playerId: 'a', dice: [1, 2, 3, 4, 5] })
-    expect(final.turn).toBe(1)
+    expect(final.turn).toBe(0)
+    expect(final.rolls).toBe(3)
+    expect(final.dice).toEqual([1, 2, 3, 4, 5])
+    expect(final.lastForfeit).toBeNull()
+    expect(isGame(final)).toBe(true)
+    expect(restoreGame(final)).toEqual(final)
+    const passed = forfeit(final)
+    expect(passed.lastForfeit).toEqual({ playerId: 'a', dice: [1, 2, 3, 4, 5] })
+    expect(passed.turn).toBe(1)
   })
 
   it('does not forfeit a third roll when another open category matches', () => {
@@ -89,7 +97,7 @@ describe('Go Fark turns', () => {
     expect(select(game, 'ones')).toBe(game)
   })
 
-  it('allows rerolls when nothing matches, then forfeits the third roll', () => {
+  it('retains the bonus through an explicit forfeit', () => {
     let game = onlyOnesOpen()
     game = roll(game, () => 0.9)
     expect(canRoll(game)).toBe(true)
@@ -97,21 +105,59 @@ describe('Go Fark turns', () => {
     game = roll(game, () => 0.9)
     expect(canRoll(game)).toBe(true)
     game = roll(game, () => 0.9)
+    expect(game.turn).toBe(0)
+    expect(game.rolls).toBe(3)
+    expect(game.seats[0].bonuses).toBe(1)
+    expect(isGame(game)).toBe(true)
+    game = forfeit(game)
     expect(game.turn).toBe(1)
     expect(game.rolls).toBe(0)
     expect(game.lastForfeit).toEqual({ playerId: 'a', dice: [6, 6, 6, 6, 6] })
-    expect(game.seats[0].bonuses).toBe(0)
+    expect(game.seats[0].bonuses).toBe(1)
     expect(game.seats[0].scores.ones).toBeUndefined()
     expect(isGame(game)).toBe(true)
     expect(roll(game, () => 0).lastForfeit).toBeNull()
   })
 
-  it('awards five-of-a-kind bonus on the first claim but not merely a roll', () => {
+  it('forfeits only after the final roll and with no category selected', () => {
+    let game = roll(createGame(players), () => 0)
+    expect(forfeit(game)).toBe(game)
+    game = roll(roll(game, () => 0), () => 0)
+    const selected = select(game, 'ones')
+    expect(forfeit(selected)).toBe(selected)
+    const passed = forfeit(game)
+    expect(passed.turn).toBe(1)
+    expect(passed.lastForfeit?.dice).toEqual([1, 1, 1, 1, 1])
+    expect(passed.seats[0].scores).toEqual({})
+    expect(passed.seats[0].bonuses).toBe(1)
+  })
+
+  it('awards the bonus on rolling without awarding it again on acceptance', () => {
     const rolled = roll(createGame(players), () => 0.5)
-    expect(totals(rolled)).toEqual([0, 0])
+    expect(totals(rolled)).toEqual([100, 0])
     const scored = score(select(rolled, 'fours'))
     expect(scored.seats[0].bonuses).toBe(1)
     expect(totals(scored)).toEqual([120, 0])
+  })
+
+  it('keeps the bonus when the qualifying dice are rerolled into another category', () => {
+    const rolled = roll(createGame(players), () => 0.7)
+    let index = 0
+    const rerolled = roll(rolled, () => [0, 0.2, 0.4, 0.6, 0.8][index++])
+    expect(rerolled.dice).toEqual([1, 2, 3, 4, 5])
+    expect(totals(rerolled)).toEqual([100, 0])
+    const scored = score(select(rerolled, 'largeStraight'))
+    expect(totals(scored)).toEqual([140, 0])
+    expect(scored.seats[0].bonuses).toBe(1)
+  })
+
+  it('awards only once per turn, including when all five dice are held', () => {
+    let game = roll(createGame(players), () => 0)
+    for (let index = 0; index < 5; index++) game = toggleHold(game, index)
+    game = roll(roll(game, () => 0.9), () => 0.9)
+    expect(game.seats[0].bonuses).toBe(1)
+    expect(isGame(game)).toBe(true)
+    expect(restoreGame(game).seats[0].bonuses).toBe(1)
   })
 
   it('awards the bonus for each later qualifying turn', () => {
@@ -134,6 +180,20 @@ describe('Go Fark turns', () => {
 })
 
 describe('Go Fark scoring and persistence', () => {
+  it('migrates a legacy five-of-a-kind turn once and preserves completed bonuses', () => {
+    const legacy = { ...createGame(players), dice: [5, 5, 5, 5, 5] as Die[], rolls: 1 }
+    delete legacy.fiveBonusAwarded
+    expect(isGame(legacy)).toBe(true)
+    const restored = restoreGame(legacy)
+    expect(restored.seats[0].bonuses).toBe(1)
+    expect(restored.fiveBonusAwarded).toBe(true)
+    expect(restoreGame(restored)).toEqual(restored)
+    expect(score(select(restored, 'fives')).seats[0].bonuses).toBe(1)
+    const completedTurn = score(select(restored, 'fives'))
+    delete completedTurn.fiveBonusAwarded
+    expect(restoreGame(completedTurn).seats).toEqual(completedTurn.seats)
+  })
+
   it('restores legacy turns without losing prior scores', () => {
     const game = onlyOnesOpen()
     const oldSelection: Game = { ...game, dice: [1, 2, 3, 4, 5], rolls: 2, selected: 'ones' }
@@ -143,8 +203,10 @@ describe('Go Fark scoring and persistence', () => {
     expect(isGame(oldFinal)).toBe(true)
     const restored = restoreGame(oldFinal)
     expect(restored.seats).toEqual(game.seats)
-    expect(restored.lastForfeit).toEqual({ playerId: 'a', dice: [1, 2, 3, 4, 5] })
-    expect(restored.turn).toBe(1)
+    expect(restored.lastForfeit).toBeNull()
+    expect(restored.turn).toBe(0)
+    expect(restored.rolls).toBe(3)
+    expect(restored.selected).toBeNull()
   })
 
   it('awards the upper bonus at 32, not 31', () => {
