@@ -39,6 +39,18 @@ describe('yahtzee turns', () => {
     expect(toggleHold(game, 0)).toBe(game)
   })
 
+  it('requires deselecting a category before rolling again', () => {
+    let game = select(roll(createGame(players), () => 0.5), 'fours')
+    expect(canRoll(game)).toBe(false)
+    expect(roll(game, () => 0)).toBe(game)
+
+    game = select(game, 'fours')
+    expect(canRoll(game)).toBe(true)
+    game = roll(game, () => 0)
+    expect(game.rolls).toBe(2)
+    expect(game.selected).toBeNull()
+  })
+
   it('cannot hold or select before the first roll', () => {
     const game = createGame(players)
     expect(toggleHold(game, 0)).toBe(game)

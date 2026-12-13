@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { Player } from '../players'
 import Yahtzee from './Yahtzee'
-import { createGame, roll, score, select, type Game } from './round'
+import { createGame, roll, score, select, toggleHold, type Game } from './round'
 
 const players: Player[] = [
   { id: 'a', name: 'Ada', cash: 100 },
@@ -57,7 +57,25 @@ describe('Yahtzee table', () => {
     restore(game)
     const html = renderToStaticMarkup(<Yahtzee players={players} onExit={() => {}} />)
     expect(html).toContain('is-selected')
-    expect(html).toContain('Reroll')
+    expect(html).toContain('yahtzee-roll--accept')
+    expect(html).toContain('>Accept</button>')
+    expect(html).not.toContain('Lock in')
+  })
+
+  it('clears held highlighting and disables dice after the final roll', () => {
+    let game = toggleHold(roll(createGame(players), () => 0.5), 0)
+    restore(game)
+    const before = renderToStaticMarkup(<Yahtzee players={players} onExit={() => {}} />)
+    expect(before).toContain('die-button--keep')
+    expect(before).toContain('Die 4, held')
+
+    game = roll(roll(game, () => 0), () => 0)
+    restore(game)
+    const after = renderToStaticMarkup(<Yahtzee players={players} onExit={() => {}} />)
+    expect(after).not.toContain('die-button--keep')
+    expect(after).not.toContain(', held')
+    expect(after).toMatch(/class="die-button"[^>]*disabled=""[^>]*aria-label="Die 4"/)
+    expect(after).toContain('Fours</span><strong>4</strong>')
   })
 
   it('ignores a stored game for different players', () => {

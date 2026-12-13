@@ -70,7 +70,7 @@ export function currentSeat(game: Game): Seat {
 }
 
 export function canRoll(game: Game): boolean {
-  return !game.over && game.rolls < MAX_ROLLS
+  return !game.over && game.rolls < MAX_ROLLS && game.selected === null
 }
 
 /** The dice a roll would throw: all of them on the first roll, otherwise those not held. */
