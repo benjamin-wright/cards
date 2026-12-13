@@ -12,6 +12,10 @@ Game state is kept in local storage, so refreshing the page resumes wherever
 you left off, and every game screen has an "Exit" button back to game
 selection (which abandons the hand in progress).
 
+Table games fill the dynamic viewport with safe-area padding applied once at
+the app shell. Page scrolling is disabled during play so the installed app
+does not scroll beneath the status bar; setup and game selection still scroll.
+
 In Crazy Eights, players keep their moves private until a finished hand is
 revealed with **Show hands** on a flat device. In cribbage, discards and card
 choices happen in private seats; lay the device flat to inspect the public
