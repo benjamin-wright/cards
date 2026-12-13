@@ -10,6 +10,7 @@ export const STORAGE_KEYS = {
   crazyEights: 'crazyEights',
   roulette: 'roulette',
   yahtzee: 'yahtzee',
+  goFark: 'goFark',
 } as const
 
 function storage(): Storage | null {
@@ -57,16 +58,17 @@ export function clearState(key: string): void {
 
 /**
  * State that survives a refresh. `create` is only called when there is no
- * usable stored value.
+ * usable stored value. `restore` can adapt valid state saved under older rules.
  */
 export function usePersistentState<T>(
   key: string,
   create: () => T,
   isValid: (value: unknown) => value is T,
+  restore?: (value: T) => T,
 ): [T, Dispatch<SetStateAction<T>>] {
   const [value, setValue] = useState<T>(() => {
     const stored = readState<unknown>(key)
-    return isValid(stored) ? stored : create()
+    return isValid(stored) ? (restore ? restore(stored) : stored) : create()
   })
 
   useEffect(() => {
