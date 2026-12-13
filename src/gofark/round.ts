@@ -2,7 +2,7 @@ import { isDie, isDieList, rollDice, type Die, type Rng } from '../dice/dice'
 import type { Player } from '../players'
 import { scoreCategory, scoreYahtzee } from '../yahtzee/categories'
 import { lowerTotal, upperTotal } from '../yahtzee/scorecard'
-import { CATEGORIES as YAHTZEE_CATEGORIES, DICE_COUNT, type Category, type PlayerScore } from '../yahtzee/types'
+import { CATEGORIES as YAHTZEE_CATEGORIES, DICE_COUNT, UPPER_CATEGORIES, type Category, type PlayerScore } from '../yahtzee/types'
 
 export type FarkCategory = Exclude<Category, 'yahtzee'>
 export const CATEGORIES: FarkCategory[] = YAHTZEE_CATEGORIES.filter((category): category is FarkCategory => category !== 'yahtzee')
@@ -96,8 +96,13 @@ export function isOpen(game: Game, category: FarkCategory): boolean {
   return game.seats.every(seat => seat.scores[category] === undefined)
 }
 
+export function matchesCategory(category: FarkCategory, dice: Die[]): boolean {
+  const points = scoreCategory(category, dice)
+  return UPPER_CATEGORIES.includes(category) ? points >= 2 * (UPPER_CATEGORIES.indexOf(category) + 1) : points > 0
+}
+
 export function matchingCategories(game: Game, dice: Die[]): FarkCategory[] {
-  return CATEGORIES.filter(category => isOpen(game, category) && scoreCategory(category, dice) > 0)
+  return CATEGORIES.filter(category => isOpen(game, category) && matchesCategory(category, dice))
 }
 
 export function canRoll(game: Game): boolean {
@@ -136,14 +141,14 @@ export function toggleHold(game: Game, index: number): Game {
 
 export function select(game: Game, category: FarkCategory): Game {
   const dice = rolledDice(game)
-  if (game.over || dice === null || !isCategory(category) || !isOpen(game, category) || scoreCategory(category, dice) <= 0) return game
+  if (game.over || dice === null || !isCategory(category) || !isOpen(game, category) || !matchesCategory(category, dice)) return game
   return { ...game, selected: game.selected === category ? null : category }
 }
 
 export function score(game: Game): Game {
   const dice = rolledDice(game)
   const category = game.selected
-  if (game.over || dice === null || category === null || !isOpen(game, category) || scoreCategory(category, dice) <= 0) return game
+  if (game.over || dice === null || category === null || !isOpen(game, category) || !matchesCategory(category, dice)) return game
   const seats = game.seats.map((seat, index) => index === game.turn ? {
     ...seat,
     scores: { ...seat.scores, [category]: scoreCategory(category, dice) },
@@ -151,6 +156,17 @@ export function score(game: Game): Game {
   } : seat)
   const over = CATEGORIES.every(entry => seats.some(seat => seat.scores[entry] !== undefined))
   return nextTurn({ ...game, seats, over, lastForfeit: null })
+}
+
+/** Preserve existing scores while adapting a saved turn to the current rules. */
+export function restoreGame(game: Game): Game {
+  const dice = rolledDice(game)
+  if (dice === null) return game
+  if (game.rolls === MAX_ROLLS && matchingCategories(game, dice).length === 0) {
+    return nextTurn({ ...game, lastForfeit: { playerId: game.seats[game.turn].playerId, dice } })
+  }
+  if (game.selected !== null && !matchesCategory(game.selected, dice)) return { ...game, selected: null }
+  return game
 }
 
 export function upperBonus(scores: PlayerScore): number {

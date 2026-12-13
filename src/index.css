@@ -1984,8 +1984,7 @@ button.hand-card:not(:disabled):hover {
   color: var(--text-strong);
 }
 
-/* ─── Yahtzee ───────────────────────────────────────────────── */
-/* Go Fark uses a single upright scorecard shared by both players. */
+/* ─── Go Fark ───────────────────────────────────────────────── */
 .view-go-fark {
   flex: 1;
   min-height: 0;
@@ -2028,8 +2027,71 @@ button.hand-card:not(:disabled):hover {
   min-height: 0;
   overflow: auto;
   border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.go-fark-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+}
+
+.go-fark-category-row {
+  display: flex;
+  justify-content: center;
+}
+
+.go-fark-panel {
+  width: 40%;
+  min-width: 0;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
   background: var(--surface);
   color: var(--text-strong);
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  transition: transform 300ms ease, background-color 200ms ease, color 200ms ease;
+}
+
+.go-fark-panel:disabled {
+  opacity: 1;
+}
+
+.go-fark-panel:not(:disabled) {
+  border-color: var(--accent-border);
+  background: #dcefe4;
+  color: var(--accent);
+}
+
+.go-fark-panel--side-0 {
+  transform: translateX(-75%);
+}
+
+.go-fark-panel--side-1 {
+  transform: translateX(75%);
+}
+
+.go-fark-panel.is-selected,
+.go-fark-panel.is-claimed {
+  border-color: var(--accent-border);
+  background: var(--accent);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .go-fark-panel {
+    transition: none;
+  }
 }
 
 .go-fark-sheet {
@@ -2038,6 +2100,8 @@ button.hand-card:not(:disabled):hover {
   table-layout: fixed;
   text-align: center;
   font-size: 0.9rem;
+  background: var(--surface);
+  color: var(--text-strong);
 }
 
 .go-fark-sheet th,
@@ -2048,9 +2112,6 @@ button.hand-card:not(:disabled):hover {
 }
 
 .go-fark-sheet thead th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
   background: var(--surface-raised);
 }
 
@@ -2067,22 +2128,6 @@ button.hand-card:not(:disabled):hover {
   font-weight: 500;
 }
 
-.go-fark-claim {
-  width: 100%;
-  min-height: 30px;
-  border: 1px solid var(--accent-border);
-  border-radius: 5px;
-  background: var(--accent-bg);
-  color: var(--accent);
-  font: inherit;
-  font-weight: 700;
-}
-
-.go-fark-claim.is-selected {
-  background: var(--accent);
-  color: #fff;
-}
-
 .go-fark-summary {
   background: var(--surface-raised);
 }
@@ -2097,6 +2142,7 @@ button.hand-card:not(:disabled):hover {
   min-height: 48px;
 }
 
+/* ─── Yahtzee ───────────────────────────────────────────────── */
 .view-yahtzee {
   flex: 1;
   display: flex;

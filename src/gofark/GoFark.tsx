@@ -14,6 +14,8 @@ import {
   createGame,
   isGame,
   isOpen,
+  matchesCategory,
+  restoreGame,
   roll,
   rolledDice,
   rollingIndices,
@@ -36,6 +38,7 @@ export default function GoFark({ players, onExit }: Props) {
     STORAGE_KEYS.goFark,
     () => createGame(players),
     (value): value is Game => isGame(value) && value.seats.every((seat, index) => seat.playerId === players[index]?.id),
+    restoreGame,
   )
   const [rolling, setRolling] = useState(false)
   const tray = useRef<DiceTrayHandle>(null)
@@ -78,44 +81,49 @@ export default function GoFark({ players, onExit }: Props) {
         {forfeited && game.lastForfeit && (
           <span>{forfeited.name} forfeited: {game.lastForfeit.dice.join(', ')} matched no open category.</span>
         )}
-        {!game.over && !forfeited && <span>Tap dice to hold; tap a score to claim it.</span>}
+        {!game.over && !forfeited && <span>Tap dice to hold; choose a panel, then accept.</span>}
       </div>
 
       <div className="go-fark-sheet-wrap">
-        <table className="go-fark-sheet">
-          <thead>
-            <tr>
-              <th scope="col" className={game.turn === 0 && !game.over ? 'go-fark-active' : ''}>{game.seats[0].name}</th>
-              <th scope="col">Category</th>
-              <th scope="col" className={game.turn === 1 && !game.over ? 'go-fark-active' : ''}>{game.seats[1].name}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {CATEGORIES.map(category => (
-              <tr key={category}>
-                {[0, 1].map(index => {
-                  const locked = game.seats[index].scores[category]
-                  const preview = dice === null ? 0 : scoreCategory(category, dice)
-                  const selectable = !rolling && !game.over && game.turn === index && isOpen(game, category) && preview > 0
-                  const cell = (
-                    <td key={index}>
-                      {locked !== undefined ? <strong>{locked}</strong> : selectable ? (
-                        <button
-                          type="button"
-                          className={`go-fark-claim${game.selected === category ? ' is-selected' : ''}`}
-                          aria-label={`${CATEGORY_LABELS[category]}: ${preview} ${preview === 1 ? 'point' : 'points'}`}
-                          aria-pressed={game.selected === category}
-                          onClick={() => setGame(current => select(current, category))}
-                        >
-                          {preview}
-                        </button>
-                      ) : null}
-                    </td>
-                  )
-                  return index === 0 ? [cell, <th key="label" scope="row">{CATEGORY_LABELS[category]}</th>] : cell
-                })}
-              </tr>
-            ))}
+        <ul className="go-fark-categories" aria-label="Score categories">
+          {CATEGORIES.map(category => {
+            const owner = game.seats.findIndex(seat => seat.scores[category] !== undefined)
+            const selected = game.selected === category
+            const side = owner !== -1 ? owner : selected ? game.turn : null
+            const preview = dice === null ? null : scoreCategory(category, dice)
+            const selectable = !rolling && !game.over && dice !== null && isOpen(game, category) && matchesCategory(category, dice)
+            const value = owner !== -1 ? game.seats[owner].scores[category] : selectable ? preview : null
+            const description = owner !== -1
+              ? `${CATEGORY_LABELS[category]}, ${game.seats[owner].name}: ${value} points`
+              : selectable ? `${CATEGORY_LABELS[category]}: ${value} points` : CATEGORY_LABELS[category]
+
+            return (
+              <li className="go-fark-category-row" key={category}>
+                <button
+                  type="button"
+                  className={`go-fark-panel${side === null ? '' : ` go-fark-panel--side-${side}`}${selected ? ' is-selected' : ''}${owner !== -1 ? ' is-claimed' : ''}`}
+                  disabled={!selectable}
+                  aria-label={description}
+                  aria-pressed={selectable ? selected : undefined}
+                  onClick={() => setGame(current => select(current, category))}
+                >
+                  <span>{CATEGORY_LABELS[category]}</span>
+                  {value !== null && <strong>{value}</strong>}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+      <table className="go-fark-sheet" aria-label="Score totals">
+        <thead>
+          <tr>
+            <th scope="col" className={game.turn === 0 && !game.over ? 'go-fark-active' : ''}>{game.seats[0].name}</th>
+            <th scope="col">Score</th>
+            <th scope="col" className={game.turn === 1 && !game.over ? 'go-fark-active' : ''}>{game.seats[1].name}</th>
+          </tr>
+        </thead>
+        <tbody>
             <tr className="go-fark-summary">
               <td>{upperTotal(game.seats[0].scores)}/{UPPER_THRESHOLD}</td>
               <th scope="row">Upper</th>
@@ -136,9 +144,8 @@ export default function GoFark({ players, onExit }: Props) {
               <th scope="row">Total</th>
               <td>{points[1]}</td>
             </tr>
-          </tbody>
-        </table>
-      </div>
+        </tbody>
+      </table>
 
       <div className="go-fark-actions">
         {game.over ? (

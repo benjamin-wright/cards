@@ -5,6 +5,8 @@ import {
   createGame,
   isGame,
   isOpen,
+  matchesCategory,
+  restoreGame,
   roll,
   score,
   select,
@@ -14,6 +16,8 @@ import {
   winnerId,
   type Game,
 } from './round'
+import type { Die } from '../dice/dice'
+import type { FarkCategory } from './round'
 
 const players = [{ id: 'a', name: 'Ada' }, { id: 'b', name: 'Bob' }]
 
@@ -29,6 +33,47 @@ function onlyOnesOpen(): Game {
 }
 
 describe('Go Fark turns', () => {
+  it('requires at least two matching dice for every upper category', () => {
+    const categories: FarkCategory[] = ['ones', 'twos', 'threes', 'fours', 'fives', 'sixes']
+    categories.forEach((category, index) => {
+      const face = (index + 1) as Die
+      const other: Die = face === 1 ? 2 : 1
+      expect(matchesCategory(category, [face, other, other, other, other])).toBe(false)
+      expect(matchesCategory(category, [face, face, other, other, other])).toBe(true)
+    })
+    expect(matchesCategory('chance', [1, 2, 3, 4, 5])).toBe(true)
+  })
+
+  it('does not allow a single matching die to be selected or scored', () => {
+    const game: Game = { ...createGame(players), dice: [5, 1, 2, 3, 4], rolls: 1 }
+    expect(select(game, 'fives')).toBe(game)
+    const stale = { ...game, selected: 'fives' as const }
+    expect(score(stale)).toBe(stale)
+  })
+
+  it('forfeits when only one die matches the remaining upper category', () => {
+    const game = onlyOnesOpen()
+    const faces = [0, 0.2, 0.4, 0.6, 0.8]
+    let index = 0
+    const rng = () => faces[index++ % faces.length]
+    const final = roll(roll(roll(game, rng), rng), rng)
+    expect(final.lastForfeit).toEqual({ playerId: 'a', dice: [1, 2, 3, 4, 5] })
+    expect(final.turn).toBe(1)
+  })
+
+  it('does not forfeit a third roll when another open category matches', () => {
+    const game = onlyOnesOpen()
+    delete game.seats[0].scores.chance
+    const faces = [0, 0.2, 0.4, 0.6, 0.8]
+    let index = 0
+    const rng = () => faces[index++ % faces.length]
+    const final = roll(roll(roll(game, rng), rng), rng)
+    expect(final.turn).toBe(0)
+    expect(final.rolls).toBe(3)
+    expect(final.lastForfeit).toBeNull()
+    expect(select(final, 'chance').selected).toBe('chance')
+  })
+
   it('holds dice across rolls, permits positive scores only and shares claims', () => {
     let game = roll(createGame(players), () => 0.5)
     expect(select(game, 'ones')).toBe(game)
@@ -89,6 +134,19 @@ describe('Go Fark turns', () => {
 })
 
 describe('Go Fark scoring and persistence', () => {
+  it('restores legacy turns without losing prior scores', () => {
+    const game = onlyOnesOpen()
+    const oldSelection: Game = { ...game, dice: [1, 2, 3, 4, 5], rolls: 2, selected: 'ones' }
+    expect(isGame(oldSelection)).toBe(true)
+    expect(restoreGame(oldSelection)).toEqual({ ...oldSelection, selected: null })
+    const oldFinal: Game = { ...oldSelection, rolls: 3 }
+    expect(isGame(oldFinal)).toBe(true)
+    const restored = restoreGame(oldFinal)
+    expect(restored.seats).toEqual(game.seats)
+    expect(restored.lastForfeit).toEqual({ playerId: 'a', dice: [1, 2, 3, 4, 5] })
+    expect(restored.turn).toBe(1)
+  })
+
   it('awards the upper bonus at 32, not 31', () => {
     expect(upperBonus({ fives: 25, sixes: 6 })).toBe(0)
     expect(upperBonus({ fives: 20, sixes: 12 })).toBe(35)
