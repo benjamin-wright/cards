@@ -85,8 +85,8 @@ export default function Yahtzee({ players, upright = false, canEnableUpright = f
         ref={tray}
         vertical
         dice={game.dice}
-        held={game.held}
-        disabled={rolling || game.over}
+        held={game.rolls < MAX_ROLLS ? game.held : undefined}
+        disabled={rolling || game.over || game.rolls >= MAX_ROLLS}
         onToggleHold={index => setGame(current => toggleHold(current, index))}
       />
 
