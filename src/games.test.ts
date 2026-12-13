@@ -20,6 +20,13 @@ describe('games', () => {
     expect(isPlayable(yahtzee, 3)).toBe(false)
   })
 
+  it('lists Go Fark as a two-player dice game', () => {
+    const goFark = games.find(game => game.id === 'go-fark')!
+    expect(isDiceGame(goFark)).toBe(true)
+    expect(isPlayable(goFark, 2)).toBe(true)
+    expect(isPlayable(goFark, 3)).toBe(false)
+  })
+
   it('has sensible player counts', () => {
     for (const game of games) {
       expect(game.minPlayers).toBeGreaterThanOrEqual(2)

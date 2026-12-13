@@ -94,6 +94,19 @@ face players sitting on either side. At a front-to-back tilt of 20 degrees,
 the sheets read upright, the current player's side expands, and the opponent's
 side shows summary totals. Below 10 degrees, the flat layout returns.
 
+### Go Fark
+
+Two players race to claim a shared Yahtzee-style scorecard. Roll five dice up
+to three times per turn, holding any dice between rolls, and claim one matching
+category for its usual score. Each category belongs to the first player to
+claim it; the Yahtzee category is omitted. A category must score above zero.
+If the third roll matches no remaining category, the turn is forfeited.
+
+Claiming a category with five of a kind earns an extra 100 points, once per
+turn. Each player also earns 35 points for an upper-section subtotal of at
+least 32. The game ends when all 12 categories are claimed; the higher total
+wins, or the game is tied. The upright shared table needs no tilt access.
+
 ### Roulette
 
 Single-zero roulette for the same two players, staked from the shared cash

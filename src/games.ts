@@ -86,6 +86,15 @@ export const games: Game[] = [
     dice: true,
     available: true,
   },
+  {
+    id: 'go-fark',
+    name: 'Go Fark',
+    description: 'Race to claim shared dice combinations before your opponent.',
+    minPlayers: 2,
+    maxPlayers: 2,
+    dice: true,
+    available: true,
+  },
 ]
 
 export function playerCountLabel(game: Game): string {

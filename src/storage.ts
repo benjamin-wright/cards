@@ -10,6 +10,7 @@ export const STORAGE_KEYS = {
   crazyEights: 'crazyEights',
   roulette: 'roulette',
   yahtzee: 'yahtzee',
+  goFark: 'goFark',
 } as const
 
 function storage(): Storage | null {

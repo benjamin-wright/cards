@@ -7,6 +7,7 @@ import Cribbage from './cribbage/Cribbage'
 import CrazyEights from './crazyeights/CrazyEights'
 import Roulette from './roulette/Roulette'
 import Yahtzee from './yahtzee/Yahtzee'
+import GoFark from './gofark/GoFark'
 import { games } from './games'
 import { deviceGate, useDeviceView } from './orientation'
 import { isPlayerList, type Player, type Settlement } from './players'
@@ -41,7 +42,7 @@ function TableGame({
   onExit: () => void
 }) {
   const { tilt, tiltAccess, upright, portrait, enable } = useDeviceView()
-  const gate = deviceGate(portrait, tiltAccess, gameId !== 'yahtzee')
+  const gate = deviceGate(portrait, tiltAccess, gameId !== 'yahtzee' && gameId !== 'go-fark')
   const blocked = gate !== null
 
   return (
@@ -63,6 +64,8 @@ function TableGame({
             onEnableUpright={enable}
             onExit={onExit}
           />
+        ) : gameId === 'go-fark' ? (
+          <GoFark players={players} onExit={onExit} />
         ) : (
           <Roulette players={players} tilt={tilt} onSettle={onSettle} onExit={onExit} />
         )}
@@ -133,6 +136,7 @@ function App() {
     clearState(STORAGE_KEYS.crazyEights)
     clearState(STORAGE_KEYS.roulette)
     clearState(STORAGE_KEYS.yahtzee)
+    clearState(STORAGE_KEYS.goFark)
   }
 
   /** Leaving a game abandons the hand in progress. */
@@ -165,7 +169,7 @@ function App() {
           onSelect={selected => setState(current => ({ ...current, gameId: selected.id }))}
           onEditPlayers={editPlayers}
         />
-      ) : ['blackjack', 'rummy', 'cribbage', 'crazy-eights', 'roulette', 'yahtzee'].includes(game.id) ? (
+      ) : ['blackjack', 'rummy', 'cribbage', 'crazy-eights', 'roulette', 'yahtzee', 'go-fark'].includes(game.id) ? (
         <TableGame gameId={game.id} players={players} onSettle={settle} onExit={leaveGame} />
       ) : (
         <main className="view-game-placeholder">
