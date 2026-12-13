@@ -18,6 +18,23 @@ body {
   height: 100%;
 }
 
+.pwa-update {
+  position: fixed;
+  z-index: 1001;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
 h1, h2, h3 {
   margin: 0;
   font-weight: 700;
