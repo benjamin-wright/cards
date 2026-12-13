@@ -57,7 +57,9 @@ describe('Yahtzee table', () => {
     restore(game)
     const html = renderToStaticMarkup(<Yahtzee players={players} onExit={() => {}} />)
     expect(html).toContain('is-selected')
-    expect(html).toContain('Reroll')
+    expect(html).toContain('yahtzee-roll--accept')
+    expect(html).toContain('>Accept</button>')
+    expect(html).not.toContain('Lock in')
   })
 
   it('ignores a stored game for different players', () => {

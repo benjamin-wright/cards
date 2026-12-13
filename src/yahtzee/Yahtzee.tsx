@@ -52,6 +52,11 @@ export default function Yahtzee({ players, upright = false, canEnableUpright = f
     setRolling(false)
   }
 
+  function handleAccept() {
+    if (rolling || game.selected === null) return
+    setGame(current => score(current))
+  }
+
   const sheet = (index: number) => {
     const active = game.turn === index && !game.over
     return (
@@ -63,7 +68,6 @@ export default function Yahtzee({ players, upright = false, canEnableUpright = f
         dice={active && !rolling ? dice : null}
         selected={active ? game.selected : null}
         onSelect={category => setGame(current => select(current, category))}
-        onLockIn={() => setGame(current => score(current))}
       />
     )
   }
@@ -115,8 +119,13 @@ export default function Yahtzee({ players, upright = false, canEnableUpright = f
         {centre}
         {upright ? <div className="yahtzee-upright-seat">{sheet(1)}</div> :
           <RotatedSeat degrees={-90} revealed>{sheet(1)}</RotatedSeat>}
-        <button type="button" className="btn-primary yahtzee-roll" disabled={rolling || !canRoll(game)} onClick={handleRoll}>
-          {game.rolls === 0 ? 'Roll' : 'Reroll'}
+        <button
+          type="button"
+          className={`btn-primary yahtzee-roll${game.selected !== null ? ' yahtzee-roll--accept' : ''}`}
+          disabled={rolling || (game.selected === null && !canRoll(game))}
+          onClick={game.selected === null ? handleRoll : handleAccept}
+        >
+          {game.selected !== null ? 'Accept' : game.rolls === 0 ? 'Roll' : 'Reroll'}
         </button>
         {result}
       </div>

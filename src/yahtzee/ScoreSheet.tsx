@@ -13,14 +13,13 @@ type ScoreSheetProps = {
   dice: Die[] | null
   selected: Category | null
   onSelect: (category: Category) => void
-  onLockIn: () => void
 }
 
 function shown(points: number): string {
   return points === 0 ? '–' : String(points)
 }
 
-export default function ScoreSheet({ seat, active, expanded, summaryOnly, dice, selected, onSelect, onLockIn }: ScoreSheetProps) {
+export default function ScoreSheet({ seat, active, expanded, summaryOnly, dice, selected, onSelect }: ScoreSheetProps) {
   const upper = upperTotal(seat.scores)
 
   const cell = (category: Category) => {
@@ -68,11 +67,6 @@ export default function ScoreSheet({ seat, active, expanded, summaryOnly, dice, 
       <header className="score-sheet-header">
         <h2>{seat.name}</h2>
         <span className="score-sheet-total">{grandTotal(seat.scores, seat.bonuses)}</span>
-        {expanded && (
-          <button type="button" className="btn-primary" disabled={selected === null} onClick={onLockIn}>
-            Lock in
-          </button>
-        )}
       </header>
 
       {!summaryOnly ? (

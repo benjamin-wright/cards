@@ -1996,6 +1996,15 @@ button.hand-card:not(:disabled):hover {
   font-size: 1.1rem;
 }
 
+.yahtzee-roll--accept {
+  background: #8ecae6;
+  color: #102a43;
+}
+
+.yahtzee-roll--accept:not(:disabled):hover {
+  opacity: 0.88;
+}
+
 .yahtzee-exit {
   align-self: stretch;
 }
