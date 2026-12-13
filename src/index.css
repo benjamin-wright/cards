@@ -18,6 +18,22 @@ body {
   height: 100%;
 }
 
+.blur-fix {
+  display: none;
+}
+
+@media (display-mode: standalone) {
+  .blur-fix {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 1002;
+    height: max(env(safe-area-inset-top), 11px);
+    pointer-events: none;
+    background-color: var(--bg);
+  }
+}
+
 .pwa-update {
   position: fixed;
   z-index: 1001;

@@ -147,6 +147,8 @@ The production build includes an installable web app and caches its assets for
 offline use after the first visit. When an update is ready, choose **Update now**
 to reload; returning to the app also checks for updates. Game state normally
 survives the reload through local storage.
+Standalone mode includes a fixed, opaque strip at the top safe area to work
+around iOS's system status-bar blur without affecting taps or layout height.
 
 ## Deployment
 
