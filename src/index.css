@@ -234,7 +234,8 @@ button:disabled {
 
 .playing-card.suit-spades,
 .playing-card.suit-clubs,
-.playing-card.suit-dice {
+.playing-card.suit-dice,
+.playing-card.suit-casino {
   color: var(--black);
 }
 

@@ -1,4 +1,14 @@
-import { DICE_SYMBOL, SUIT_SYMBOLS, isDiceGame, isPlayable, playerCountLabel, supportsPlayerCount, type Game } from '../games'
+import {
+  CASINO_SYMBOL,
+  DICE_SYMBOL,
+  SUIT_SYMBOLS,
+  isCasinoGame,
+  isDiceGame,
+  isPlayable,
+  playerCountLabel,
+  supportsPlayerCount,
+  type Game,
+} from '../games'
 
 type GameCardProps = {
   game: Game
@@ -7,8 +17,11 @@ type GameCardProps = {
 }
 
 export default function GameCard({ game, playerCount, onSelect }: GameCardProps) {
-  const symbol = isDiceGame(game) ? DICE_SYMBOL : SUIT_SYMBOLS[game.suit]
-  const rank = isDiceGame(game) ? null : game.rank
+  const casino = isCasinoGame(game)
+  const dice = isDiceGame(game)
+  const symbol = casino ? CASINO_SYMBOL : dice ? DICE_SYMBOL : SUIT_SYMBOLS[game.suit]
+  const rank = dice || casino ? null : game.rank
+  const suitClass = casino ? 'casino' : dice ? 'dice' : game.suit
   const fitsPlayers = supportsPlayerCount(game, playerCount)
   const playable = isPlayable(game, playerCount)
 
@@ -21,7 +34,7 @@ export default function GameCard({ game, playerCount, onSelect }: GameCardProps)
   return (
     <button
       type="button"
-      className={`playing-card suit-${isDiceGame(game) ? 'dice' : game.suit}`}
+      className={`playing-card suit-${suitClass}`}
       onClick={() => onSelect(game)}
       disabled={!playable}
       aria-label={`${game.name}${badge === null ? '' : ` (${badge})`}`}

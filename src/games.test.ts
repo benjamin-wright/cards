@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { SUIT_SYMBOLS, games, isDiceGame, isPlayable, playerCountLabel, supportsPlayerCount } from './games'
+import {
+  CASINO_SYMBOL,
+  SUIT_SYMBOLS,
+  games,
+  isCasinoGame,
+  isDiceGame,
+  isPlayable,
+  playerCountLabel,
+  supportsPlayerCount,
+} from './games'
 
 describe('games', () => {
   it('has unique ids', () => {
@@ -7,9 +16,15 @@ describe('games', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it('uses known suits', () => {
+  it('uses known suits, dice, and casino symbols', () => {
     for (const game of games) {
-      if (!isDiceGame(game)) expect(SUIT_SYMBOLS[game.suit]).toBeTruthy()
+      if (isDiceGame(game)) {
+        expect(game.dice).toBe(true)
+      } else if (isCasinoGame(game)) {
+        expect(CASINO_SYMBOL).toBeTruthy()
+      } else {
+        expect(SUIT_SYMBOLS[game.suit]).toBeTruthy()
+      }
     }
   })
 
@@ -54,6 +69,8 @@ describe('games', () => {
 
   it('offers roulette for exactly two players', () => {
     const roulette = games.find(game => game.id === 'roulette')!
+    expect(isCasinoGame(roulette)).toBe(true)
+    expect(isDiceGame(roulette)).toBe(false)
     expect(roulette.available).toBe(true)
     expect(playerCountLabel(roulette)).toBe('2 players')
     expect(isPlayable(roulette, 1)).toBe(false)
