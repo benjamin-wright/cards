@@ -11,12 +11,18 @@ type GameBase = {
 
 export type CardGame = GameBase & { rank: string; suit: Suit }
 export type DiceGame = GameBase & { dice: true }
-export type Game = CardGame | DiceGame
+export type CasinoGame = GameBase & { casino: true }
+export type Game = CardGame | DiceGame | CasinoGame
 
 export const DICE_SYMBOL = '🎲'
+export const CASINO_SYMBOL = '🎰'
 
 export function isDiceGame(game: Game): game is DiceGame {
   return 'dice' in game
+}
+
+export function isCasinoGame(game: Game): game is CasinoGame {
+  return 'casino' in game
 }
 
 export const SUIT_SYMBOLS: Record<Suit, string> = {
@@ -73,8 +79,7 @@ export const games: Game[] = [
     description: 'Back your numbers with £1, £5 and £10 chips, then spin the wheel.',
     minPlayers: 2,
     maxPlayers: 2,
-    rank: 'J',
-    suit: 'hearts',
+    casino: true,
     available: true,
   },
   {
