@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useRef, useState, type SetStateAction } from 'react'
 import GameSelect from './views/GameSelect'
 import PlayerSetup from './views/PlayerSetup'
 import Blackjack from './blackjack/Blackjack'
@@ -8,15 +8,18 @@ import CrazyEights from './crazyeights/CrazyEights'
 import Roulette from './roulette/Roulette'
 import Yahtzee from './yahtzee/Yahtzee'
 import GoFark from './gofark/GoFark'
+import PennyPusher from './pennypusher/PennyPusher'
+import { createMachine, isMachine, type Machine } from './pennypusher/engine'
 import { games } from './games'
 import { deviceGate, useDeviceView } from './orientation'
 import { isPlayerList, type Player, type Settlement } from './players'
-import { STORAGE_KEYS, clearState, usePersistentState } from './storage'
+import { STORAGE_KEYS, clearState, readState, writeState } from './storage'
 
 type AppState = {
   players: Player[]
   editingPlayers: boolean
   gameId: string | null
+  pennyPusher?: Machine | null
 }
 
 function isAppState(value: unknown): value is AppState {
@@ -30,19 +33,47 @@ function isAppState(value: unknown): value is AppState {
   )
 }
 
+function useAppState(): [AppState, (action: SetStateAction<AppState>) => void] {
+  const [state, setState] = useState<AppState>(() => {
+    const stored = readState<unknown>(STORAGE_KEYS.app)
+    if (!isAppState(stored)) return { players: [], editingPlayers: true, gameId: null }
+    const saved = stored.pennyPusher
+    return {
+      ...stored,
+      pennyPusher: isMachine(saved) && saved.playerIds.every((id, i) =>
+        stored.players[i]?.id === id && stored.players[i]?.cash === saved.balances[i],
+      ) ? saved : null,
+    }
+  })
+  const current = useRef(state)
+  const update = useCallback((action: SetStateAction<AppState>) => {
+    const next = typeof action === 'function' ? action(current.current) : action
+    current.current = next
+    writeState(STORAGE_KEYS.app, next)
+    setState(next)
+  }, [])
+  return [state, update]
+}
+
 function TableGame({
   gameId,
   players,
   onSettle,
   onExit,
+  pennyPusher,
+  onPennySnapshot,
+  onPennyExit,
 }: {
   gameId: string
   players: Player[]
   onSettle: (results: Settlement[]) => void
   onExit: () => void
+  pennyPusher: Machine | null
+  onPennySnapshot: (machine: Machine) => void
+  onPennyExit: (machine: Machine) => void
 }) {
   const { tilt, tiltAccess, upright, portrait, enable } = useDeviceView()
-  const gate = deviceGate(portrait, tiltAccess, gameId !== 'yahtzee' && gameId !== 'go-fark')
+  const gate = deviceGate(portrait, tiltAccess, !['yahtzee', 'go-fark', 'penny-pusher'].includes(gameId))
   const blocked = gate !== null
 
   return (
@@ -66,6 +97,14 @@ function TableGame({
           />
         ) : gameId === 'go-fark' ? (
           <GoFark players={players} onExit={onExit} />
+        ) : gameId === 'penny-pusher' ? (
+          <PennyPusher
+            players={players}
+            initialMachine={pennyPusher}
+            paused={blocked}
+            onSnapshot={onPennySnapshot}
+            onExit={onPennyExit}
+          />
         ) : (
           <Roulette players={players} tilt={tilt} onSettle={onSettle} onExit={onExit} />
         )}
@@ -75,7 +114,9 @@ function TableGame({
           {gate === 'orientation' ? (
             <>
               <h1 id="device-gate-title">Turn your device upright and lock the orientation</h1>
-              <p>Keep the screen in portrait so you can tilt the device towards each player.</p>
+              <p>{gameId === 'penny-pusher'
+                ? 'Keep the screen in portrait to play the machine.'
+                : 'Keep the screen in portrait so you can tilt the device towards each player.'}</p>
             </>
           ) : tiltAccess === 'checking' ? (
             <>
@@ -105,11 +146,7 @@ function TableGame({
 }
 
 function App() {
-  const [state, setState] = usePersistentState<AppState>(
-    STORAGE_KEYS.app,
-    () => ({ players: [], editingPlayers: true, gameId: null }),
-    isAppState,
-  )
+  const [state, setState] = useAppState()
 
   const { players, editingPlayers, gameId } = state
   const game = games.find(entry => entry.id === gameId) ?? null
@@ -139,10 +176,19 @@ function App() {
     clearState(STORAGE_KEYS.goFark)
   }
 
+  const savePenny = useCallback((machine: Machine, exit = false) => {
+    setState(current => ({
+      ...current,
+      players: current.players.map((player, index) => ({ ...player, cash: machine.balances[index] })),
+      pennyPusher: exit ? null : machine,
+      gameId: exit ? null : current.gameId,
+    }))
+  }, [setState])
+
   /** Leaving a game abandons the hand in progress. */
   const leaveGame = () => {
     clearGames()
-    setState(current => ({ ...current, gameId: null }))
+    setState(current => ({ ...current, gameId: null, pennyPusher: null }))
   }
 
   const editPlayers = () => {
@@ -166,11 +212,23 @@ function App() {
       {game === null ? (
         <GameSelect
           players={players}
-          onSelect={selected => setState(current => ({ ...current, gameId: selected.id }))}
+          onSelect={selected => setState(current => ({
+            ...current,
+            gameId: selected.id,
+            pennyPusher: selected.id === 'penny-pusher' ? createMachine(current.players) : null,
+          }))}
           onEditPlayers={editPlayers}
         />
-      ) : ['blackjack', 'rummy', 'cribbage', 'crazy-eights', 'roulette', 'yahtzee', 'go-fark'].includes(game.id) ? (
-        <TableGame gameId={game.id} players={players} onSettle={settle} onExit={leaveGame} />
+      ) : ['blackjack', 'rummy', 'cribbage', 'crazy-eights', 'roulette', 'yahtzee', 'go-fark', 'penny-pusher'].includes(game.id) ? (
+        <TableGame
+          gameId={game.id}
+          players={players}
+          onSettle={settle}
+          onExit={leaveGame}
+          pennyPusher={state.pennyPusher ?? null}
+          onPennySnapshot={savePenny}
+          onPennyExit={machine => savePenny(machine, true)}
+        />
       ) : (
         <main className="view-game-placeholder">
           <h2>{game.name}</h2>

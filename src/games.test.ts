@@ -78,6 +78,14 @@ describe('games', () => {
     expect(isPlayable(roulette, 3)).toBe(false)
   })
 
+  it('offers penny pusher for exactly two players', () => {
+    const game = games.find(entry => entry.id === 'penny-pusher')!
+    expect(isCasinoGame(game)).toBe(true)
+    expect(isPlayable(game, 2)).toBe(true)
+    expect(isPlayable(game, 1)).toBe(false)
+    expect(isPlayable(game, 3)).toBe(false)
+  })
+
   it('never marks unavailable games as playable', () => {
     for (const game of games.filter(entry => !entry.available)) {
       expect(supportsPlayerCount(game, game.minPlayers)).toBe(true)

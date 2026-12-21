@@ -83,6 +83,15 @@ export const games: Game[] = [
     available: true,
   },
   {
+    id: 'penny-pusher',
+    name: 'Penny Pusher',
+    description: 'Launch coins into a three-tier machine and push them over the edge.',
+    minPlayers: 2,
+    maxPlayers: 2,
+    casino: true,
+    available: true,
+  },
+  {
     id: 'yahtzee',
     name: 'Yahtzee',
     description: 'Roll five dice up to three times a turn and chase the best scoring combinations.',
