@@ -140,6 +140,116 @@ body:has(.table-game) {
   max-width: 28rem;
 }
 
+/* ─── Penny pusher ──────────────────────────────────────────── */
+.view-penny-pusher {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 8px;
+  color: #fff;
+}
+
+.penny-header,
+.penny-status,
+.penny-controls,
+.penny-message {
+  width: min(100%, 440px);
+}
+
+.penny-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.penny-header .btn-ghost {
+  color: #fff;
+  padding: 5px 12px;
+}
+
+.penny-status {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  font-size: 0.8rem;
+}
+
+.penny-machine {
+  flex: 1 1 0;
+  min-height: 0;
+  max-width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.penny-machine svg {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  border: 3px solid #73532d;
+  border-radius: 6px;
+  background: #4b3629;
+}
+
+.penny-shelf { fill: #70513d; }
+.penny-pusher { fill: #9c805f; stroke: #d6bd91; stroke-width: 1; }
+.penny-lip { stroke: #e0bd79; stroke-width: 2; }
+.penny-coin-shadow { fill: #593923; }
+.penny-coin, .penny-shot { fill: #d99a46; stroke: #f9d888; stroke-width: 0.8; }
+.penny-coin-inner { fill: none; stroke: #a76c2e; stroke-width: 0.5; }
+
+.penny-controls {
+  display: grid;
+  gap: 4px;
+}
+
+.penny-launcher {
+  padding: 9px;
+  border: 1px solid #f2ce86;
+  border-radius: 8px;
+  background: #654120;
+  text-align: center;
+  font-size: 0.8rem;
+  touch-action: none;
+  user-select: none;
+}
+
+.penny-launcher.is-disabled { opacity: 0.55; }
+
+.penny-pull-indicator {
+  display: inline-block;
+  min-width: 3.5em;
+  margin-left: 6px;
+  color: #ffe2a4;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .penny-shot { visibility: hidden; }
+}
+
+.penny-inputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.penny-inputs label {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  font-size: 0.7rem;
+}
+
+.penny-inputs input { width: 100%; }
+.penny-inputs button, .penny-message button { padding: 7px 10px; white-space: nowrap; }
+.penny-message { display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-size: 0.85rem; }
+
 /* ─── Buttons ───────────────────────────────────────────────── */
 button {
   font-family: var(--sans);

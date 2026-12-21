@@ -152,6 +152,22 @@ If a spin leaves both players short of the £1 minimum, that summary is still
 shown with the final balances — it just drops the "Next spin" button, since
 there's nothing left to bet with.
 
+### Penny Pusher
+
+Take turns at a shared three-shelf machine. Pull down and sideways on the
+launcher and release to shoot; the distance pulled controls power and the
+sideways direction controls aim. The aim and power sliders and **Launch £1**
+button provide an alternative to dragging. Coins can push, overlap, and cascade
+between the shelves; each coin that falls off the bottom pays £1 to the current
+player. Side walls keep coins on the machine.
+
+Each player can launch up to three £1 coins per turn, or fewer if they cannot
+afford three. The pushers keep moving during the turn and through a four-second
+collection window, then pause for the next player. A player without £1 is
+skipped; the game ends when neither player can launch. The machine and balances
+resume after refresh; exiting resets the machine but keeps the balances. Portrait
+orientation is required, but the game does not require motion-sensor access.
+
 ## Development
 
 ```bash
